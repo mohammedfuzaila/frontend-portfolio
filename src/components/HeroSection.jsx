@@ -8,7 +8,7 @@ import HeroCanvas from './three/HeroCanvas'
 
 const fallbackHero = {
   name: 'Anaikar Mohammed Fuzail',
-  tagline: 'Full Stack Developer',
+  tagline: 'Full Stack Developer & Gen AI Engineer',
   subtitle: 'Crafting web experiences with precision and creativity. I build scalable, elegant digital solutions from concept to deployment.',
   resume_file_url: null,
   show_open_to_work: true,
@@ -21,8 +21,8 @@ export default function HeroSection({ backendOnline }) {
   const [socials, setSocials] = useState([])
 
   useEffect(() => {
-    fetchHero().then(({ data }) => setHero(data || null)).catch(() => {})
-    fetchSocialLinks().then(({ data }) => setSocials(data?.results || data || [])).catch(() => {})
+    fetchHero().then(({ data }) => setHero(data || null)).catch(() => { })
+    fetchSocialLinks().then(({ data }) => setSocials(data?.results || data || [])).catch(() => { })
   }, [])
 
   if (!backendOnline) {
@@ -38,7 +38,7 @@ export default function HeroSection({ backendOnline }) {
             transition={{ delay: 0.2, duration: 0.7 }}
             className="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tight mb-6"
           >
-            Hi, I'm <span className="gradient-text-purple">Fuzail</span>
+            Hi, I'm <span className="gradient-text-purple">Anaikar Mohammed Fuzail</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -46,7 +46,7 @@ export default function HeroSection({ backendOnline }) {
             transition={{ delay: 0.4 }}
             className="font-display text-xl sm:text-2xl font-semibold text-slate-400"
           >
-            Full Stack Developer
+            Full Stack Developer & Gen AI Engineer
           </motion.p>
         </div>
       </section>
@@ -76,78 +76,78 @@ export default function HeroSection({ backendOnline }) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-32 pb-16 flex flex-col items-center text-center">
         {/* Open to Work Badge */}
         {hero.show_open_to_work !== false && (
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.85 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: 0.1, type: 'spring', stiffness: 200, damping: 18 }}
-          className="mb-8"
-        >
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '8px 20px 8px 12px',
-              borderRadius: '999px',
-              background: 'linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(5,150,105,0.08) 100%)',
-              border: '1.5px solid rgba(16,185,129,0.45)',
-              boxShadow: '0 0 18px 2px rgba(16,185,129,0.18), inset 0 1px 0 rgba(255,255,255,0.07)',
-              backdropFilter: 'blur(10px)',
-              cursor: 'default',
-              position: 'relative',
-              overflow: 'hidden',
-            }}
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 0.1, type: 'spring', stiffness: 200, damping: 18 }}
+            className="mb-8"
           >
-            {/* Shimmer sweep */}
-            <motion.span
-              animate={{ x: ['-100%', '200%'] }}
-              transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
+            <div
               style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.09) 50%, transparent 100%)',
-                pointerEvents: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '8px 20px 8px 12px',
+                borderRadius: '999px',
+                background: 'linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(5,150,105,0.08) 100%)',
+                border: '1.5px solid rgba(16,185,129,0.45)',
+                boxShadow: '0 0 18px 2px rgba(16,185,129,0.18), inset 0 1px 0 rgba(255,255,255,0.07)',
+                backdropFilter: 'blur(10px)',
+                cursor: 'default',
+                position: 'relative',
+                overflow: 'hidden',
               }}
-            />
-
-            {/* Animated green pulse ring */}
-            <span style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, flexShrink: 0 }}>
+            >
+              {/* Shimmer sweep */}
               <motion.span
-                animate={{ scale: [1, 1.9, 1], opacity: [0.7, 0, 0.7] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
                 style={{
                   position: 'absolute',
-                  width: 14,
-                  height: 14,
-                  borderRadius: '50%',
-                  background: 'rgba(16,185,129,0.45)',
+                  inset: 0,
+                  background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.09) 50%, transparent 100%)',
+                  pointerEvents: 'none',
                 }}
               />
-              <span style={{
-                width: 9,
-                height: 9,
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #34d399, #10b981)',
-                boxShadow: '0 0 8px 2px rgba(16,185,129,0.7)',
-                display: 'block',
-              }} />
-            </span>
 
-            {/* Text */}
-            <span style={{
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              background: 'linear-gradient(90deg, #6ee7b7 0%, #34d399 50%, #a7f3d0 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}>
-              Open to Work
-            </span>
-          </div>
-        </motion.div>
+              {/* Animated green pulse ring */}
+              <span style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, flexShrink: 0 }}>
+                <motion.span
+                  animate={{ scale: [1, 1.9, 1], opacity: [0.7, 0, 0.7] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+                  style={{
+                    position: 'absolute',
+                    width: 14,
+                    height: 14,
+                    borderRadius: '50%',
+                    background: 'rgba(16,185,129,0.45)',
+                  }}
+                />
+                <span style={{
+                  width: 9,
+                  height: 9,
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #34d399, #10b981)',
+                  boxShadow: '0 0 8px 2px rgba(16,185,129,0.7)',
+                  display: 'block',
+                }} />
+              </span>
+
+              {/* Text */}
+              <span style={{
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                background: 'linear-gradient(90deg, #6ee7b7 0%, #34d399 50%, #a7f3d0 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}>
+                Open to Work
+              </span>
+            </div>
+          </motion.div>
         )}
 
         {/* Name */}
@@ -178,6 +178,8 @@ export default function HeroSection({ backendOnline }) {
               2000,
               'AI Web Developer',
               2000,
+              'Gen AI Engineer',
+              2000,
             ]}
             wrapper="span"
             speed={50}
@@ -193,7 +195,7 @@ export default function HeroSection({ backendOnline }) {
           transition={{ delay: 0.5 }}
           className="text-slate-400 text-lg leading-relaxed max-w-2xl mx-auto mb-10"
         >
-          I engineer highly scalable, modern digital products from concept to deployment. 
+          I engineer highly scalable, modern digital products from concept to deployment.
           Specializing in elegant code architecture and high-performance interfaces.
         </motion.p>
 

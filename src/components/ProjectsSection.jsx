@@ -116,66 +116,80 @@ function ProjectModal({ project, onClose, isAdmin, onEdit }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.9, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.9, y: 20 }}
-        className="glass-card max-w-2xl w-full rounded-3xl overflow-hidden shadow-glass-lg backdrop-blur-none"
+        initial={{ y: '100%', opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: '100%', opacity: 0 }}
+        transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+        className="glass-card w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-glass-lg backdrop-blur-none max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-56 overflow-hidden bg-slate-950 relative">
-          {project.image_url ? (
-            <img 
-              src={project.image_url} 
-              alt={project.title} 
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary-400 to-accent-400 flex items-center justify-center">
-              <span className="font-display font-black text-white text-5xl opacity-30">
-                {project.title.slice(0, 2).toUpperCase()}
-              </span>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-black/10" />
+        {/* Always-visible close button row */}
+        <div className="flex items-center justify-between px-5 pt-4 pb-2 flex-shrink-0">
+          {/* Drag handle on mobile */}
+          <div className="w-10 h-1 rounded-full bg-white/20 mx-auto sm:hidden absolute left-1/2 -translate-x-1/2 top-2" />
+          <span />
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/40 transition-colors"
+            aria-label="Close"
+            className="ml-auto w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-8">
-          <h2 className="font-display text-2xl font-bold text-white mb-2">{project.title}</h2>
-          <p className="text-slate-300 mb-4 leading-relaxed">
-            {project.long_description || project.description}
-          </p>
-          <div className="flex flex-wrap gap-2 mb-6">
-            {(project.tech_tags || []).map((tag) => (
-              <span key={tag} className="tech-badge">{tag}</span>
-            ))}
-          </div>
-          <div className="flex gap-3">
-            {project.live_url && (
-              <a href={project.live_url} target="_blank" rel="noopener noreferrer" className="btn-primary text-sm px-6 py-3">
-                <ExternalLink className="w-4 h-4" /> Live Demo
-              </a>
-            )}
-            {project.github_url && (
-              <a href={project.github_url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm px-6 py-3">
-                <Github className="w-4 h-4" /> Source Code
-              </a>
-            )}
-            {isAdmin && (
-              <div className="ml-auto flex items-center gap-2">
-                <button onClick={() => onEdit(project)} className="text-sm px-4 py-2 rounded-xl bg-primary-600 text-white">Edit</button>
-                <button onClick={() => { if (confirm('Delete this project?')) onEdit({ ...project, __delete: true }) }} className="text-sm px-4 py-2 rounded-xl bg-rose-600 text-white">Delete</button>
+        {/* Scrollable body */}
+        <div className="overflow-y-auto flex-1">
+          {/* Image / gradient banner */}
+          <div className="h-44 sm:h-56 overflow-hidden bg-slate-950 relative flex-shrink-0">
+            {project.image_url ? (
+              <img
+                src={project.image_url}
+                alt={project.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-primary-400 to-accent-400 flex items-center justify-center">
+                <span className="font-display font-black text-white text-5xl opacity-30">
+                  {project.title.slice(0, 2).toUpperCase()}
+                </span>
               </div>
             )}
+            <div className="absolute inset-0 bg-black/10" />
+          </div>
+
+          {/* Content */}
+          <div className="p-5 sm:p-8">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white mb-2 break-words">{project.title}</h2>
+            <p className="text-slate-300 text-sm sm:text-base mb-4 leading-relaxed break-words">
+              {project.long_description || project.description}
+            </p>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-6">
+              {(project.tech_tags || []).map((tag) => (
+                <span key={tag} className="tech-badge text-xs sm:text-sm">{tag}</span>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 sm:gap-3">
+              {project.live_url && (
+                <a href={project.live_url} target="_blank" rel="noopener noreferrer" className="btn-primary text-sm px-5 py-2.5 flex items-center gap-2">
+                  <ExternalLink className="w-4 h-4" /> Live Demo
+                </a>
+              )}
+              {project.github_url && (
+                <a href={project.github_url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm px-5 py-2.5 flex items-center gap-2">
+                  <Github className="w-4 h-4" /> Source Code
+                </a>
+              )}
+              {isAdmin && (
+                <div className="flex items-center gap-2 sm:ml-auto w-full sm:w-auto mt-2 sm:mt-0">
+                  <button onClick={() => onEdit(project)} className="text-sm px-4 py-2 rounded-xl bg-primary-600 text-white flex-1 sm:flex-none">Edit</button>
+                  <button onClick={() => { if (confirm('Delete this project?')) onEdit({ ...project, __delete: true }) }} className="text-sm px-4 py-2 rounded-xl bg-rose-600 text-white flex-1 sm:flex-none">Delete</button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </motion.div>

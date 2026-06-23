@@ -74,7 +74,7 @@ export default function ExperienceSection({ backendOnline }) {
 
         {/* Timeline */}
         <div className="max-w-4xl mx-auto relative">
-          {/* Timeline line */}
+          {/* Timeline line — left-aligned on mobile, centered on md+ */}
           <div className="absolute left-4 md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary-200 via-accent-200 to-transparent" />
 
           <div className="space-y-8">
@@ -85,53 +85,57 @@ export default function ExperienceSection({ backendOnline }) {
               return (
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0, x: isLeft ? -50 : 50 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: i * 0.1 }}
-                  className={`relative flex items-start gap-8 ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'} pl-8 md:pl-0 flex-row`}
+                  className={`relative flex items-start
+                    pl-12 pr-2
+                    md:pl-0 md:pr-0 md:gap-8
+                    ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'}
+                  `}
                 >
                   {/* Card */}
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <motion.div
                       whileHover={{ y: -4, scale: 1.01 }}
-                      className="glass-card p-6 rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300"
+                      className="glass-card p-4 sm:p-6 rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300"
                     >
                       {/* Header */}
-                      <div className="flex items-start justify-between gap-4 mb-4">
-                        <div>
-                          <h3 className="font-display font-bold text-white text-xl mb-0.5">{item.role}</h3>
-                          <p className="font-semibold text-primary-500">{item.company}</p>
-                        </div>
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+                      <div className="flex items-start gap-3 mb-4">
+                        <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${
                           isWork ? 'bg-primary-50 text-primary-500' : 'bg-accent-50 text-accent-600'
                         }`}>
-                          {isWork ? <Briefcase className="w-6 h-6" /> : <GraduationCap className="w-6 h-6" />}
+                          {isWork ? <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" /> : <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-display font-bold text-white text-base sm:text-xl leading-snug mb-0.5 break-words">{item.role}</h3>
+                          <p className="font-semibold text-primary-500 text-sm sm:text-base break-words">{item.company}</p>
                         </div>
                       </div>
 
                       {/* Meta */}
-                      <div className="flex flex-wrap gap-4 text-sm text-slate-400 mb-4">
+                      <div className="flex flex-wrap gap-2 sm:gap-4 text-xs sm:text-sm text-slate-400 mb-4">
                         <span className="flex items-center gap-1.5">
-                          <Calendar className="w-4 h-4" />
-                          {item.duration}
+                          <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
+                          <span className="break-words">{item.duration}</span>
                         </span>
                         {item.location && (
                           <span className="flex items-center gap-1.5">
-                            <MapPin className="w-4 h-4" />
-                            {item.location}
+                            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
+                            <span className="break-words">{item.location}</span>
                           </span>
                         )}
                       </div>
 
-                      <p className="text-slate-300 text-sm leading-relaxed mb-4">{item.description}</p>
+                      <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4 break-words">{item.description}</p>
 
                       {/* Achievements */}
                       {item.achievements && item.achievements.length > 0 && (
                         <ul className="space-y-1.5">
                           {item.achievements.map((a, j) => (
-                            <li key={j} className="flex items-start gap-2 text-sm text-slate-300">
-                              <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
-                              {a}
+                            <li key={j} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
+                              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400 flex-shrink-0 mt-0.5" />
+                              <span className="break-words">{a}</span>
                             </li>
                           ))}
                         </ul>
@@ -144,10 +148,10 @@ export default function ExperienceSection({ backendOnline }) {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.4, delay: i * 0.1 + 0.2 }}
-                    className="absolute left-4 md:left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-gradient-primary shadow-glow mt-6 z-10"
+                    className="absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-primary shadow-glow mt-6 z-10"
                   />
 
-                  {/* Spacer for opposite side */}
+                  {/* Spacer for opposite side on desktop */}
                   <div className="hidden md:block flex-1" />
                 </motion.div>
               )

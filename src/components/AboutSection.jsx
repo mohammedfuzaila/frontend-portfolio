@@ -203,9 +203,9 @@ export default function AboutSection({ backendOnline }) {
             {/* Stats */}
             <div className="glass-card p-6 rounded-2xl backdrop-blur-none">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-2 md:gap-4 divide-x-0 md:divide-x divide-white/10">
-                <CounterStat end={about.projects_count || 15} label="Projects" suffix="+" />
-                <CounterStat end={about.clients_count || 10} label="Clients" suffix="+" />
-                <CounterStat end={about.years_experience || 2} label="Years" suffix="+" />
+                <CounterStat end={about.projects_count || 7} label="Projects" suffix="+" />
+                <CounterStat end={about.clients_count || 5} label="Clients" suffix="+" />
+                <CounterStat end={about.years_experience || 1} label="Years" suffix="+" />
                 <CounterStat end={about.satisfaction_rate || 99} label="Satisfaction" suffix="%" />
               </div>
             </div>
