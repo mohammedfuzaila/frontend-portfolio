@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
 import CustomCursor from './components/ui/CustomCursor'
 import GlobalBackground from './components/ui/GlobalBackground'
 import HomePage from './pages/HomePage'
@@ -10,6 +11,7 @@ import BlogPostPage from './pages/BlogPostPage'
 import ProjectPage from './pages/ProjectPage'
 import AdminLoginPage from './pages/admin/AdminLoginPage'
 import AdminDashboard from './pages/admin/AdminDashboard'
+import { trackVisit } from './api'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -20,6 +22,14 @@ function ProtectedRoute({ children }) {
 function AppRoutes() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
+
+  useEffect(() => {
+    if (!isAdminRoute && !sessionStorage.getItem('visit_tracked')) {
+      trackVisit().then(() => {
+        sessionStorage.setItem('visit_tracked', 'true')
+      }).catch(() => {})
+    }
+  }, [isAdminRoute])
 
   return (
     <>
@@ -53,9 +63,11 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   )
 }

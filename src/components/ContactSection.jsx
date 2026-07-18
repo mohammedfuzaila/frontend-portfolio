@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Send, CheckCircle } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquareText, Sparkles } from 'lucide-react'
 import { FaGithub as Github, FaLinkedin as Linkedin, FaTwitter as Twitter } from 'react-icons/fa'
 import { sendContact, fetchSocialLinks } from '../api'
 import toast from 'react-hot-toast'
@@ -23,28 +23,6 @@ export default function ContactSection({ backendOnline }) {
     fetchSocialLinks().then(({ data }) => setSocials(data?.results || data || [])).catch(() => {})
   }, [])
 
-  if (!backendOnline) {
-    return (
-      <section id="contact" className="section bg-transparent relative overflow-hidden">
-        <div className="section-container relative">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-16"
-          >
-            <span className="tech-badge mb-4 inline-block">Contact</span>
-            <h2 className="section-title">
-              Get In <span className="gradient-text">Touch</span>
-            </h2>
-            <p className="section-subtitle mx-auto text-center">
-              Let's discuss your next project and build something amazing together
-            </p>
-          </motion.div>
-        </div>
-      </section>
-    )
-  }
-
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const handleSubmit = async (e) => {
@@ -55,221 +33,209 @@ export default function ContactSection({ backendOnline }) {
     }
     setLoading(true)
     try {
-      await sendContact(form)
+      if (backendOnline) await sendContact(form)
       setSent(true)
-      toast.success('Message sent successfully! I\'ll get back to you soon.')
+      toast.success('Message sent successfully!')
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
-      toast.error('Failed to send message. Please try again.')
+      toast.error('Failed to send message.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <section id="contact" className="section bg-transparent relative overflow-hidden">
-      <div className="section-container relative">
-        {/* Header */}
+    <section id="contact" className="section bg-[var(--bg-primary)] relative overflow-hidden py-24">
+      {/* Background aesthetics */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-[var(--primary)]/10 blur-[120px]" />
+        <div className="absolute -bottom-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-[var(--accent-violet)]/10 blur-[120px]" />
+      </div>
+
+      <div className="max-w-[1200px] mx-auto px-6 relative z-10">
+        
+        {/* Header - Compact */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-6"
         >
-          <span className="tech-badge mb-4 inline-block">Contact</span>
-          <h2 className="section-title">
-            Get In <span className="gradient-text">Touch</span>
-          </h2>
-          <p className="section-subtitle mx-auto text-center">
-            Let's discuss your next project and build something amazing together
+          <div>
+            <div className="flex items-center gap-2 justify-center sm:justify-start mb-3">
+              <Sparkles className="w-5 h-5 text-[var(--primary)]" />
+              <span className="text-[var(--primary)] font-bold tracking-wide uppercase text-sm">Let's Connect</span>
+            </div>
+            <h2 className="font-display text-4xl md:text-5xl font-black text-[var(--text-primary)]">
+              Get in <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--accent-teal)]">Touch</span>
+            </h2>
+          </div>
+          <p className="text-[var(--text-secondary)] max-w-sm text-sm sm:text-base leading-relaxed">
+            Have a project in mind or just want to say hi? Drop a message and let's build something amazing.
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-5 gap-12">
-          {/* Left — Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="lg:col-span-2 space-y-6"
-          >
-            <div>
-              <h3 className="font-display text-2xl font-bold text-slate-800 mb-2">Let's Work Together</h3>
-              <p className="text-slate-500 leading-relaxed">
-                I'm currently available for freelance projects and full-time opportunities. 
-                Feel free to reach out for collaborations or just a friendly hello!
-              </p>
-            </div>
+        {/* Bento Box Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+          
+          {/* Left Column (Info) */}
+          <div className="md:col-span-5 flex flex-col gap-4 sm:gap-6">
+            
+            {/* Status Card */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              className="glass-card rounded-[2rem] p-6 sm:p-8 flex items-center justify-between group overflow-hidden relative"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--primary)]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div>
+                <h3 className="text-[var(--text-primary)] font-bold text-lg mb-1 relative z-10">Currently Available</h3>
+                <p className="text-[var(--text-muted)] text-sm relative z-10">For freelance & full-time roles</p>
+              </div>
+              <div className="relative flex items-center justify-center w-12 h-12 rounded-full bg-[var(--bg-primary)] border border-[var(--border)] z-10">
+                <div className="absolute inset-0 rounded-full border border-green-500/30 animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite]" />
+                <div className="w-3 h-3 bg-green-500 rounded-full shadow-[0_0_10px_#22c55e]" />
+              </div>
+            </motion.div>
 
-            {/* Contact Info */}
-            <div className="space-y-4">
+            {/* Direct Contact Links */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="glass-card rounded-[2rem] p-6 sm:p-8 flex flex-col gap-5 flex-1"
+            >
               {contactInfo.map(({ icon: Icon, label, value, href }) => (
-                <motion.div
-                  key={label}
-                  whileHover={{ x: 4 }}
-                  className="flex items-center gap-4 group"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500 group-hover:bg-primary-500 group-hover:text-white transition-all duration-200 flex-shrink-0">
+                <div key={label} className="flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] group-hover:bg-[var(--primary)] group-hover:text-white group-hover:border-[var(--primary)] transition-all duration-300">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <div>
-                    <div className="text-xs text-slate-400 font-medium">{label}</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-0.5">{label}</div>
                     {href ? (
-                      <a href={href} className="text-slate-200 font-medium text-sm hover:text-primary-400 transition-colors">
+                      <a href={href} className="text-[var(--text-primary)] font-medium text-sm sm:text-base hover:text-[var(--primary)] transition-colors truncate block">
                         {value}
                       </a>
                     ) : (
-                      <div className="text-slate-200 font-medium text-sm">{value}</div>
+                      <div className="text-[var(--text-primary)] font-medium text-sm sm:text-base truncate block">{value}</div>
                     )}
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </div>
+            </motion.div>
 
-            {/* Socials */}
-            <div>
-              <p className="text-sm text-slate-400 font-medium mb-3">Follow Me</p>
-              <div className="flex gap-2">
-                {socials.map((s) => {
-                  const isPhone = s.platform?.toLowerCase() === 'phone'
-                  let href = s.url
-                  if (isPhone) {
-                    if (href.startsWith('https://phone.local/')) {
-                      href = `tel:${decodeURIComponent(href.replace('https://phone.local/', ''))}`
-                    } else if (!href.startsWith('tel:')) {
-                      href = `tel:${href}`
-                    }
-                  }
-                  const Icon = iconMap[s.platform?.toLowerCase()] || Mail
-                  return (
+            {/* Social Links Row */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="glass-card rounded-[2rem] p-6 flex items-center justify-around gap-2"
+            >
+              {socials.map((s) => {
+                const isPhone = s.platform?.toLowerCase() === 'phone'
+                let href = s.url
+                if (isPhone) {
+                  if (href.startsWith('https://phone.local/')) href = `tel:${decodeURIComponent(href.replace('https://phone.local/', ''))}`
+                  else if (!href.startsWith('tel:')) href = `tel:${href}`
+                }
+                const Icon = iconMap[s.platform?.toLowerCase()] || Mail
+                return (
                   <motion.a
                     key={s.id || s.platform}
                     href={href}
                     target={isPhone ? undefined : "_blank"}
                     rel={isPhone ? undefined : "noopener noreferrer"}
-                    aria-label={s.platform}
-                    whileHover={{ scale: 1.15, y: -2 }}
+                    whileHover={{ scale: 1.1, y: -2 }}
                     whileTap={{ scale: 0.95 }}
-                    className="w-10 h-10 glass-card flex items-center justify-center rounded-xl text-slate-500 hover:text-primary-600 hover:shadow-glow transition-all duration-200"
+                    className="w-12 h-12 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary)]/10 hover:shadow-[0_4px_20px_rgba(56,189,248,0.15)] transition-all duration-300"
                   >
                     <Icon className="w-5 h-5" />
                   </motion.a>
-                )})}
-              </div>
-            </div>
-
-            {/* Status card */}
-            <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity }}
-              className="glass-card p-5 rounded-2xl"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-3 h-3 rounded-full bg-green-400 animate-pulse" />
-                <span className="font-semibold text-slate-200 text-sm">Available for Work</span>
-              </div>
-              <p className="text-xs text-slate-400">Response time: Usually within 24 hours</p>
+                )
+              })}
             </motion.div>
-          </motion.div>
+          </div>
 
-          {/* Right — Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="lg:col-span-3"
+          {/* Right Column (Form) */}
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="md:col-span-7 glass-card rounded-[2rem] p-6 sm:p-10 relative overflow-hidden"
           >
+            {/* Soft decorative glow behind form */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--primary)]/5 rounded-full blur-[60px] pointer-events-none" />
+
             {sent ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card p-12 rounded-2xl text-center"
+                className="h-full flex flex-col items-center justify-center text-center py-10"
               >
-                <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
-                <h3 className="font-display text-2xl font-bold text-white mb-2">Message Sent!</h3>
-                <p className="text-slate-300">Thank you for reaching out. I'll get back to you within 24 hours.</p>
-                <button onClick={() => setSent(false)} className="btn-primary mt-6">Send Another</button>
+                <div className="w-20 h-20 rounded-full bg-green-500/20 flex items-center justify-center mb-6">
+                  <CheckCircle className="w-10 h-10 text-green-500" />
+                </div>
+                <h3 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-3">Message Delivered!</h3>
+                <p className="text-[var(--text-secondary)] mb-8 max-w-sm">I've received your message and will get back to you as soon as possible.</p>
+                <button onClick={() => setSent(false)} className="btn-secondary">Send Another</button>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} className="glass-card p-8 rounded-2xl space-y-5 shadow-glass-lg">
+              <form onSubmit={handleSubmit} className="relative z-10 flex flex-col h-full gap-5">
+                <div className="flex items-center gap-3 mb-2">
+                  <MessageSquareText className="w-6 h-6 text-[var(--primary)]" />
+                  <h3 className="text-xl font-bold text-[var(--text-primary)]">Send a Message</h3>
+                </div>
+                
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Your Name <span className="text-red-400">*</span>
-                    </label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-[var(--text-secondary)] ml-1">Name</label>
                     <input
-                      id="contact-name"
-                      type="text"
-                      name="name"
-                      value={form.name}
-                      onChange={handleChange}
-                      placeholder="Anaikar Mohammed"
-                      className="input-field"
-                      required
+                      type="text" name="name" value={form.name} onChange={handleChange} required
+                      className="w-full px-5 py-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--primary)]/50 focus:ring-1 focus:ring-[var(--primary)]/50 transition-all"
+                      placeholder="John Doe"
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Email Address <span className="text-red-400">*</span>
-                    </label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-[var(--text-secondary)] ml-1">Email</label>
                     <input
-                      id="contact-email"
-                      type="email"
-                      name="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="you@example.com"
-                      className="input-field"
-                      required
+                      type="email" name="email" value={form.email} onChange={handleChange} required
+                      className="w-full px-5 py-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--primary)]/50 focus:ring-1 focus:ring-[var(--primary)]/50 transition-all"
+                      placeholder="john@example.com"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-2">Subject</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-sm font-semibold text-[var(--text-secondary)] ml-1">Subject</label>
                   <input
-                    id="contact-subject"
-                    type="text"
-                    name="subject"
-                    value={form.subject}
-                    onChange={handleChange}
-                    placeholder="Project Inquiry"
-                    className="input-field"
+                    type="text" name="subject" value={form.subject} onChange={handleChange}
+                    className="w-full px-5 py-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--primary)]/50 focus:ring-1 focus:ring-[var(--primary)]/50 transition-all"
+                    placeholder="How can I help you?"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-2">
-                    Message <span className="text-red-400">*</span>
-                  </label>
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label className="text-sm font-semibold text-[var(--text-secondary)] ml-1">Message</label>
                   <textarea
-                    id="contact-message"
-                    name="message"
-                    value={form.message}
-                    onChange={handleChange}
-                    rows={5}
-                    placeholder="Tell me about your project..."
-                    className="input-field resize-none"
-                    required
+                    name="message" value={form.message} onChange={handleChange} required rows={4}
+                    className="w-full flex-1 px-5 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--primary)]/50 focus:ring-1 focus:ring-[var(--primary)]/50 transition-all resize-none"
+                    placeholder="Tell me about your project requirements..."
                   />
                 </div>
 
-                <motion.button
-                  type="submit"
-                  disabled={loading}
-                  whileHover={{ scale: loading ? 1 : 1.02 }}
-                  whileTap={{ scale: loading ? 1 : 0.98 }}
-                  className="w-full btn-primary justify-center py-4 disabled:opacity-60 disabled:cursor-not-allowed"
+                <button
+                  type="submit" disabled={loading}
+                  className="btn-primary w-full mt-2"
                 >
                   {loading ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Sending...
-                    </>
+                    <span className="flex items-center gap-2"><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Sending...</span>
                   ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      Send Message
-                    </>
+                    <span className="flex items-center gap-2">Send Message <Send className="w-4 h-4" /></span>
                   )}
-                </motion.button>
+                </button>
               </form>
             )}
           </motion.div>

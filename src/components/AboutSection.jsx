@@ -56,13 +56,13 @@ export default function AboutSection({ backendOnline }) {
   useEffect(() => {
     fetchAbout().then(({ data }) => {
       if (data && data.bio_1) setAbout(data)
-    }).catch(() => {})
+    }).catch(() => { })
 
     fetchHero().then(({ data }) => {
       if (data && data.profile_image_url) {
         setProfileImg(prev => prev || data.profile_image_url)
       }
-    }).catch(() => {})
+    }).catch(() => { })
   }, [])
 
   if (!backendOnline) {
@@ -121,16 +121,16 @@ export default function AboutSection({ backendOnline }) {
                   <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl pointer-events-none" />
                   <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent-500/10 rounded-full blur-3xl pointer-events-none" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-primary-500/5 via-transparent to-accent-500/5 pointer-events-none" />
-                  
+
                   {/* Modern dynamic border overlay */}
                   <div className="absolute inset-0 border border-white/5 rounded-3xl pointer-events-none m-2" />
 
                   {/* Profile image container or avatar */}
                   <div className="relative z-10 w-full h-full rounded-2xl overflow-hidden bg-slate-950/40 border border-white/5 flex items-center justify-center shadow-inner animate-float">
                     {profileImg ? (
-                      <img 
-                        src={profileImg} 
-                        alt="Anaikar Mohammed Fuzail" 
+                      <img
+                        src={profileImg}
+                        alt="Anaikar Mohammed Fuzail"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-105"
                       />
                     ) : (

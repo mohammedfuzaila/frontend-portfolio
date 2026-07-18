@@ -1,62 +1,126 @@
-import React from 'react'
-import { motion } from 'framer-motion'
+import React, { useEffect } from 'react'
+import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion'
+import { useTheme } from '../../context/ThemeContext'
 
-export default function GlobalBackground() {
+/* ─── Light Mode Background ─────────────────────────────────────── */
+function LightBackground({ mouseX, mouseY }) {
+  const spotlightBackground = useMotionTemplate`radial-gradient(1000px circle at ${mouseX}px ${mouseY}px, rgba(56,189,248,0.1), transparent 80%)`
+  const dotReveal = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, rgba(2,132,199,0.2), transparent 80%)`
+  
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#001D55]">
+    <div
+      className="fixed inset-0 z-0 overflow-hidden pointer-events-none"
+      style={{ background: '#FAFAFA' }}
+    >
+      <motion.div className="absolute inset-0 z-0" style={{ background: spotlightBackground }} />
       
-      {/* Animated Scrolling Tech Grid */}
-      <motion.div 
-        animate={{ y: [0, 40] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-        className="absolute inset-0 opacity-20" 
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(0, 163, 245, 0.15) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0, 163, 245, 0.15) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-          height: '200vh',
-          top: '-50vh',
-        }} 
-      />
-      
-      {/* Static Crosshairs */}
+      {/* Soft Base Dot Grid */}
       <div 
-        className="absolute inset-0 opacity-40" 
+        className="absolute inset-0 z-[1]"
         style={{
-          backgroundImage: `radial-gradient(rgba(128, 203, 244, 0.5) 1px, transparent 1px)`,
-          backgroundSize: '40px 40px',
-          backgroundPosition: '-1px -1px'
-        }} 
+          backgroundImage: 'radial-gradient(rgba(0, 0, 0, 0.05) 1.5px, transparent 1.5px)',
+          backgroundSize: '24px 24px'
+        }}
       />
 
-      {/* Animated Scanning Laser Line */}
-      <motion.div
-        animate={{ top: ['-10%', '110%'] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-        className="absolute left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#80cbf4] to-transparent opacity-60 shadow-[0_0_15px_#80cbf4]"
+      {/* Illuminated Dot Grid on Mouse Hover */}
+      <motion.div 
+        className="absolute inset-0 z-[2]"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(2, 132, 199, 0.4) 1.5px, transparent 1.5px)',
+          backgroundSize: '24px 24px',
+          maskImage: dotReveal,
+          WebkitMaskImage: dotReveal
+        }}
       />
 
-      {/* Vertical Data Stream Lines */}
-      <div className="absolute top-0 left-[15%] w-[1px] h-full bg-gradient-to-b from-transparent via-primary-500/20 to-transparent" />
-      <div className="absolute top-0 right-[20%] w-[1px] h-full bg-gradient-to-b from-transparent via-accent-500/20 to-transparent" />
-      <div className="absolute top-0 left-[60%] w-[1px] h-full bg-gradient-to-b from-transparent via-primary-500/10 to-transparent" />
-
-      {/* Animated Floating Data Nodes */}
-      <motion.div
-        animate={{ y: ['100vh', '-10vh'], opacity: [0, 1, 0] }}
-        transition={{ duration: 15, repeat: Infinity, ease: 'linear', delay: 2 }}
-        className="absolute left-[30%] w-2 h-2 bg-primary-400 rounded-full shadow-glow"
-      />
-      <motion.div
-        animate={{ y: ['100vh', '-10vh'], opacity: [0, 1, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear', delay: 5 }}
-        className="absolute right-[40%] w-1.5 h-1.5 bg-accent-400 rounded-full shadow-glow-accent"
-      />
-
-      {/* Deep Space Vignette for Depth */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#000B22_100%)]" />
+      {/* Soft noise layer */}
+      <div className="absolute inset-0 opacity-[0.02] z-[3] mix-blend-multiply" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")' }} />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(250,250,250,0.8)_100%)] z-[4]" />
     </div>
   )
+}
+
+/* ─── Dark Mode Background (High-End Tech Grid) ─────────────────────── */
+function DarkBackground({ mouseX, mouseY }) {
+  const spotlightBackground = useMotionTemplate`radial-gradient(1000px circle at ${mouseX}px ${mouseY}px, rgba(2, 132, 199, 0.12), transparent 80%)`
+  const gridReveal = useMotionTemplate`radial-gradient(500px circle at ${mouseX}px ${mouseY}px, rgba(255,255,255,1), transparent 80%)`
+
+  return (
+    <div
+      className="fixed inset-0 z-0 overflow-hidden pointer-events-none"
+      style={{ background: '#030712' }} // Deep slate-950
+    >
+      <motion.div className="absolute inset-0 z-0" style={{ background: spotlightBackground }} />
+      
+      {/* Base ambient grid */}
+      <div 
+        className="absolute inset-0 z-[1] opacity-20"
+        style={{
+          backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px)',
+          backgroundSize: '4rem 4rem',
+          maskImage: 'linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)'
+        }}
+      />
+
+      {/* Grid Reveal on Mouse Hover (Technology Effect) */}
+      <motion.div 
+        className="absolute inset-0 z-[2]"
+        style={{
+          backgroundImage: 'linear-gradient(rgba(56, 189, 248, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.5) 1px, transparent 1px)',
+          backgroundSize: '4rem 4rem',
+          maskImage: gridReveal,
+          WebkitMaskImage: gridReveal
+        }}
+      />
+      
+      {/* Ambient gradient meshes */}
+      <div
+        className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] opacity-20"
+        style={{
+          background: 'radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 70%)',
+          filter: 'blur(100px)'
+        }}
+      />
+      <div
+        className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] opacity-[0.15]"
+        style={{
+          background: 'radial-gradient(circle, rgba(2, 132, 199, 0.4) 0%, transparent 70%)',
+          filter: 'blur(100px)'
+        }}
+      />
+      
+      {/* Noise / Grain layer */}
+      <div className="absolute inset-0 opacity-[0.025] z-[3] mix-blend-overlay" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")' }} />
+      
+      {/* Dark vignette to center focus */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(3,7,18,0.9)_100%)] z-[4]" />
+    </div>
+  )
+}
+
+/* ─── Main export ───────────────────────────────────────────────── */
+export default function GlobalBackground() {
+  const { theme } = useTheme()
+  
+  const mouseXRaw = useMotionValue(0)
+  const mouseYRaw = useMotionValue(0)
+  const mouseX = useSpring(mouseXRaw, { stiffness: 50, damping: 20 })
+  const mouseY = useSpring(mouseYRaw, { stiffness: 50, damping: 20 })
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      mouseXRaw.set(e.clientX)
+      mouseYRaw.set(e.clientY)
+    }
+    // Initialize in the center
+    mouseXRaw.set(window.innerWidth / 2)
+    mouseYRaw.set(window.innerHeight / 2)
+    
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
+  }, [mouseXRaw, mouseYRaw])
+
+  return theme === 'light' ? <LightBackground mouseX={mouseX} mouseY={mouseY} /> : <DarkBackground mouseX={mouseX} mouseY={mouseY} />
 }

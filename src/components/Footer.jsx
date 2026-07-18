@@ -19,7 +19,7 @@ export default function Footer() {
   const [socials, setSocials] = useState([])
 
   useEffect(() => {
-    fetchSocialLinks().then(({ data }) => setSocials(data?.results || data || [])).catch(() => {})
+    fetchSocialLinks().then(({ data }) => setSocials(data?.results || data || [])).catch(() => { })
   }, [])
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
@@ -65,19 +65,20 @@ export default function Footer() {
                 }
                 const Icon = iconMap[s.platform?.toLowerCase()] || Mail
                 return (
-                <motion.a
-                  key={s.id || s.platform}
-                  href={href}
-                  target={isPhone ? undefined : "_blank"}
-                  rel={isPhone ? undefined : "noopener noreferrer"}
-                  aria-label={s.platform}
-                  whileHover={{ scale: 1.15, y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-primary-400 hover:border-primary-500/50 transition-all duration-200"
-                >
-                  <Icon className="w-4 h-4" />
-                </motion.a>
-              )})}
+                  <motion.a
+                    key={s.id || s.platform}
+                    href={href}
+                    target={isPhone ? undefined : "_blank"}
+                    rel={isPhone ? undefined : "noopener noreferrer"}
+                    aria-label={s.platform}
+                    whileHover={{ scale: 1.15, y: -3 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-primary-400 hover:border-primary-500/50 transition-all duration-200"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </motion.a>
+                )
+              })}
             </div>
           </div>
 
@@ -128,10 +129,10 @@ export default function Footer() {
             . Made with
             <Heart className="w-4 h-4 text-red-400 fill-red-400" />
             by{' '}
-            <a 
-              href="https://fuzailscript.netlify.app" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href="https://fuzailscript.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-primary-400 hover:text-primary-300 underline underline-offset-2 transition-colors font-medium"
             >
               Fuzail

@@ -37,31 +37,45 @@ const fallbackSkills = [
 ]
 
 function SkillCard({ skill, index }) {
+  const catColor = categoryColors[skill.category] || 'from-primary-400 to-accent-400'
+  
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      className="glass-card p-5 rounded-2xl cursor-default group"
+      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -8, scale: 1.05 }}
+      className="relative flex flex-col items-center justify-center p-6 rounded-[2rem] bg-[var(--bg-secondary)] border border-[var(--border)] group overflow-hidden cursor-default hover:shadow-[0_10px_40px_rgba(56,189,248,0.15)] hover:border-[var(--primary)]/50 transition-all duration-500"
     >
-      <div className="flex justify-between items-start mb-3">
-        <div>
-          <h3 className="font-semibold text-white text-sm group-hover:text-primary-400 transition-colors">
+      {/* Background glow that activates on hover */}
+      <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-700 bg-gradient-to-br ${catColor} blur-2xl pointer-events-none`} />
+
+      <div className="relative z-10 flex flex-col items-center gap-4 w-full">
+        {/* Dynamic Letter Icon */}
+        <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[var(--bg-primary)] border border-[var(--border)] group-hover:border-[var(--primary)]/50 transition-all duration-500 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] group-hover:shadow-[0_0_20px_rgba(56,189,248,0.2)]">
+          <span className="text-2xl font-black bg-gradient-to-br from-[var(--text-primary)] to-[var(--text-muted)] bg-clip-text text-transparent group-hover:to-[var(--primary)] transition-colors">
+            {skill.name.charAt(0).toUpperCase()}
+          </span>
+        </div>
+        
+        {/* Text Container */}
+        <div className="text-center w-full">
+          <h3 className="font-bold text-[var(--text-primary)] text-base tracking-wide truncate px-1 group-hover:text-[var(--primary)] transition-colors duration-300">
             {skill.name}
           </h3>
-          <span className="text-xs text-slate-400 capitalize">{skill.category}</span>
+          <span className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] font-mono mt-1 block group-hover:text-[var(--text-secondary)] transition-colors duration-300">
+            {skill.category}
+          </span>
         </div>
-        <span className="text-sm font-bold gradient-text">{skill.level}%</span>
       </div>
-
-      {/* Progress bar */}
-      <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-white/5">
+      
+      {/* Sleek integrated level indicator */}
+      <div className="absolute bottom-0 left-0 w-full h-1 bg-[var(--bg-primary)] overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${skill.level}%` }}
-          transition={{ duration: 0.8, delay: index * 0.05 + 0.2, ease: 'easeOut' }}
-          className={`h-full rounded-full bg-gradient-to-r ${categoryColors[skill.category] || 'from-primary-400 to-accent-400'}`}
+          transition={{ duration: 1, delay: index * 0.05 + 0.3, ease: 'easeOut' }}
+          className="h-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent-teal)] opacity-60 group-hover:opacity-100 transition-opacity duration-300 shadow-[0_0_10px_rgba(56,189,248,0.5)]"
         />
       </div>
     </motion.div>
@@ -137,10 +151,10 @@ export default function SkillsSection({ backendOnline }) {
               onClick={() => setActiveCategory(cat.key)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.97 }}
-              className={`px-5 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
+              className={`px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
                 activeCategory === cat.key
-                  ? 'bg-gradient-primary text-white shadow-glow'
-                  : 'glass-card text-slate-300 hover:text-primary-400'
+                  ? 'bg-[var(--primary)] text-white shadow-[0_0_20px_rgba(56,189,248,0.4)]'
+                  : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)]/30'
               }`}
             >
               {cat.label}
@@ -151,7 +165,7 @@ export default function SkillsSection({ backendOnline }) {
         {/* Skills Grid */}
         <motion.div
           layout
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6"
         >
           {filtered.map((skill, i) => (
             <SkillCard key={skill.id || skill.name} skill={skill} index={i} />

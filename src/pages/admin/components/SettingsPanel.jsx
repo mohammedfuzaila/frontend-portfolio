@@ -28,8 +28,10 @@ export default function SettingsPanel() {
   })
   const [heroImage, setHeroImage] = useState(null)
   const [resumeFile, setResumeFile] = useState(null)
+  const [videoFile, setVideoFile] = useState(null)
   const [currentHeroImg, setCurrentHeroImg] = useState('')
   const [currentResumeUrl, setCurrentResumeUrl] = useState('')
+  const [currentVideoUrl, setCurrentVideoUrl] = useState('')
 
   // 3. About Section state
   const [aboutForm, setAboutForm] = useState({
@@ -76,6 +78,7 @@ export default function SettingsPanel() {
           })
           setCurrentHeroImg(data.profile_image_url || '')
           setCurrentResumeUrl(data.resume_file_url || '')
+          setCurrentVideoUrl(data.video_file_url || '')
         }
       }).catch(() => {})
     } else if (activeTab === 'about') {
@@ -137,12 +140,17 @@ export default function SettingsPanel() {
     })
     if (heroImage) data.append('profile_image', heroImage)
     if (resumeFile) data.append('resume_file', resumeFile)
+    if (videoFile) data.append('video_file', videoFile)
 
     try {
       const res = await updateHero(data)
       toast.success('Hero section updated')
       if (res.data?.profile_image_url) setCurrentHeroImg(res.data.profile_image_url)
       if (res.data?.resume_file_url) setCurrentResumeUrl(res.data.resume_file_url)
+      if (res.data?.video_file_url) setCurrentVideoUrl(res.data.video_file_url)
+      setHeroImage(null)
+      setResumeFile(null)
+      setVideoFile(null)
     } catch {
       toast.error('Failed to save Hero details')
     } finally {
@@ -320,6 +328,20 @@ export default function SettingsPanel() {
                 accept="image/*"
                 className="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer"
                 onChange={e => setHeroImage(e.target.files[0])}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-400 mb-1">Background Video (MP4/WEBM)</label>
+              {currentVideoUrl && (
+                <div className="mb-2 text-xs text-slate-400">
+                  Current video uploaded. <a href={currentVideoUrl} target="_blank" rel="noreferrer" className="text-primary-400 underline">View Video</a>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="video/mp4,video/webm"
+                className="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer"
+                onChange={e => setVideoFile(e.target.files[0])}
               />
             </div>
           </div>

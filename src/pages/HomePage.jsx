@@ -29,6 +29,12 @@ export default function HomePage() {
   const [backendOnline, setBackendOnline] = useState(false)
 
   useEffect(() => {
+    // Force scroll to top on reload
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    window.scrollTo(0, 0)
+
     fetchSettings().then(({ data }) => {
       if (data) setSettings(prev => ({ ...prev, ...data }))
       setBackendOnline(true)

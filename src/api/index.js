@@ -69,6 +69,7 @@ export const fetchSeo = () => api.get('/seo/')
 export const fetchSettings = () => api.get('/settings/')
 export const fetchServices = () => api.get('/services/')
 export const sendContact = (data) => api.post('/contact/', data)
+export const trackVisit = () => api.post('/visit/')
 
 // ─── Admin API ─────────────────────────────────────────────────────
 export const adminLogin = (credentials) => api.post('/auth/login/', credentials)

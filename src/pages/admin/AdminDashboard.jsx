@@ -39,12 +39,6 @@ const navSections = [
   { icon: Settings, label: 'Settings', key: 'settings' },
 ]
 
-const chartData = [
-  { month: 'Jan', views: 400 }, { month: 'Feb', views: 620 },
-  { month: 'Mar', views: 580 }, { month: 'Apr', views: 890 },
-  { month: 'May', views: 1200 }, { month: 'Jun', views: 1050 },
-]
-
 function StatCard({ icon: Icon, label, value, color, trend }) {
   return (
     <div
@@ -84,9 +78,9 @@ function DashboardView({ stats }) {
 
       {/* Chart */}
       <div className="admin-card">
-        <h3 className="font-semibold text-white mb-4">Portfolio Views (Demo)</h3>
+        <h3 className="font-semibold text-white mb-4">Portfolio Views</h3>
         <ResponsiveContainer width="100%" height={200}>
-          <AreaChart data={chartData}>
+          <AreaChart data={stats?.chartData || []}>
             <defs>
               <linearGradient id="viewGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#6C63FF" stopOpacity={0.3} />
