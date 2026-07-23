@@ -763,7 +763,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="admin-layout text-slate-300">
       {/* Sidebar overlay backdrop for mobile */}
       {isMobile && sidebarOpen && (
         <div
@@ -778,10 +778,10 @@ export default function AdminDashboard() {
           width: isMobile ? 256 : (sidebarOpen ? 256 : 72),
           transform: isMobile && !sidebarOpen ? 'translateX(-100%)' : 'translateX(0)',
         }}
-        className="fixed left-0 top-0 h-full bg-slate-900 border-r border-slate-800 z-50 flex flex-col overflow-hidden transition-all duration-300"
+        className="admin-sidebar overflow-hidden transition-all duration-300"
       >
         {/* Logo */}
-        <div className="p-4 border-b border-slate-800 flex items-center gap-3">
+        <div className="p-4 border-b border-white/5 flex items-center gap-3">
           <img src="/favicon.svg" alt="fuzail.script logo" className="w-9 h-9 object-contain flex-shrink-0" />
           {(isMobile || sidebarOpen) && (
             <span className="font-display font-black text-lg tracking-tight text-white flex items-center whitespace-nowrap">
@@ -811,7 +811,7 @@ export default function AdminDashboard() {
         </nav>
 
         {/* Bottom */}
-        <div className="p-3 border-t border-slate-800 space-y-1">
+        <div className="p-3 border-t border-white/5 space-y-1">
           <a href="/" target="_blank" rel="noopener noreferrer" className="admin-nav-item flex items-center" title="View Site">
             <Eye className="w-5 h-5 flex-shrink-0" />
             {(isMobile || sidebarOpen) && <span className="text-sm font-medium">View Site</span>}
@@ -831,7 +831,7 @@ export default function AdminDashboard() {
         }}
       >
         {/* Topbar */}
-        <div className="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-xl border-b border-slate-800 px-6 py-4 flex items-center gap-4">
+        <div className="sticky top-0 z-30 bg-slate-900/40 backdrop-blur-2xl border-b border-white/5 px-6 py-4 flex items-center gap-4 shadow-[0_4px_30px_rgba(0,0,0,0.1)]">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="text-slate-400 hover:text-white transition-colors"

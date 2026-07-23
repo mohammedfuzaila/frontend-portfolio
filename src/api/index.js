@@ -28,11 +28,21 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Auto-refresh on 401
+// Auto-retry for 50x / Network errors (Backend starting up)
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config
+    
+    // If it's a 50x error or Network Error, and we haven't retried 3 times yet
+    if ((!error.response || error.response.status >= 500) && (!original._retryCount || original._retryCount < 3)) {
+      original._retryCount = (original._retryCount || 0) + 1
+      // Wait 3 seconds before retrying
+      await new Promise(resolve => setTimeout(resolve, 3000))
+      return api(original)
+    }
+
+    // ─── Auto-refresh on 401 ───────────────────────────────────────
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true
       const refresh = localStorage.getItem('refresh_token')

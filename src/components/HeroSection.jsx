@@ -374,8 +374,9 @@ export default function HeroSection({ backendOnline }) {
               muted={isMuted}
               playsInline
               onEnded={handleVideoEnded}
-              className="w-full h-full object-cover transition-transform duration-[15s] ease-out group-hover:scale-[1.05] z-0"
-              style={{ pointerEvents: 'none' }}
+              preload="metadata"
+              className="w-full h-full object-cover transition-transform duration-[15s] ease-out md:group-hover:scale-[1.05] z-0"
+              style={{ pointerEvents: 'none', transform: 'translateZ(0)' }}
             />
             
             <div className="absolute inset-0 shadow-[inset_0_0_60px_rgba(0,0,0,0.8)] pointer-events-none z-10" />

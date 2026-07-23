@@ -331,17 +331,74 @@ body {
 }
 
 /* ─── Admin ──────────────────────────────────────────────────────── */
+.admin-layout {
+  @apply min-h-screen flex;
+  background: linear-gradient(135deg, #050816 0%, #0a0f1e 50%, #050816 100%);
+  color: #F8FAFC !important;
+}
+
+/* Force text colors in admin to ignore light mode */
+.admin-layout h1, .admin-layout h2, .admin-layout h3, .admin-layout h4, .admin-layout h5, .admin-layout h6 {
+  color: #F8FAFC !important;
+}
+
 .admin-sidebar {
-  @apply fixed left-0 top-0 h-full w-64 bg-slate-900 border-r border-slate-800 z-50 flex flex-col;
+  @apply fixed left-0 top-0 h-full w-64 z-50 flex flex-col;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 10px 0 30px -10px rgba(0, 0, 0, 0.5);
 }
+
 .admin-nav-item {
-  @apply flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg mx-1.5 transition-all duration-200 cursor-pointer;
+  @apply flex items-center gap-3 px-3 py-2 text-slate-400 rounded-xl mx-1.5 transition-all duration-300 cursor-pointer;
 }
+
+.admin-nav-item:hover {
+  @apply text-white;
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(4px);
+}
+
 .admin-nav-item.active {
-  @apply text-white bg-primary-600/20 border-l-2 border-primary-500;
+  @apply text-white;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0.05) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.1);
 }
+
 .admin-card {
-  @apply bg-slate-800 border border-slate-700 rounded-xl p-4 md:p-6;
+  @apply relative rounded-2xl p-4 md:p-6 transition-all duration-500 ease-out overflow-hidden;
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.4) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 
+    0 10px 40px -10px rgba(0, 0, 0, 0.4), 
+    inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+}
+
+.admin-card:hover {
+  border-color: rgba(96, 165, 250, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 
+    0 20px 50px -10px rgba(0, 0, 0, 0.5), 
+    0 0 20px rgba(96, 165, 250, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+.admin-card h1, .admin-card h2, .admin-card h3, .admin-card h4, .admin-card h5, .admin-card h6 {
+  color: #fff !important;
+}
+
+.admin-card th {
+  color: #94a3b8 !important;
+}
+
+.admin-card td {
+  color: #e2e8f0 !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
