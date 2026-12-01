@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Phone, Code2, Heart, ArrowUp } from 'lucide-react'
+import { Mail, Phone, Heart, ArrowUp } from 'lucide-react'
 import { FaGithub as Github, FaLinkedin as Linkedin, FaTwitter as Twitter } from 'react-icons/fa'
-import { fetchSocialLinks } from '../api'
+import { fetchSocialLinks, fetchSettings } from '../api'
 
 const quickLinks = [
   { label: 'Home', href: '#home' },
@@ -15,12 +15,27 @@ const quickLinks = [
 
 const iconMap = { github: Github, linkedin: Linkedin, twitter: Twitter, mail: Mail, phone: Phone }
 
-export default function Footer() {
-  const [socials, setSocials] = useState([])
+export default function Footer({ settings: settingsProp, initialSocials }) {
+  const [fetchedSocials, setFetchedSocials] = useState([])
+  const [fetchedSettings, setFetchedSettings] = useState(null)
 
   useEffect(() => {
-    fetchSocialLinks().then(({ data }) => setSocials(data?.results || data || [])).catch(() => { })
-  }, [])
+    if (!initialSocials) {
+      fetchSocialLinks().then(({ data }) => setFetchedSocials(data?.results || data || [])).catch(() => {})
+    }
+    if (!settingsProp) {
+      fetchSettings().then(({ data }) => { if (data) setFetchedSettings(data) }).catch(() => {})
+    }
+  }, [initialSocials, settingsProp])
+
+  const socials = initialSocials || fetchedSocials
+  const settings = settingsProp || fetchedSettings
+
+  const email = settings?.contact_email || 'anaikarmohammedfuzail57@gmail.com'
+  const phone = settings?.contact_phone || '+91 8870539407'
+  const location = settings?.contact_location || 'Bengaluru, India'
+  const bio = settings?.footer_bio || 'Software Engineer & Python Full Stack Developer building scalable web, mobile, and AI-automated systems.'
+
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   const handleNav = (href) => {
@@ -31,10 +46,7 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-slate-900 text-white overflow-hidden">
-      {/* Top gradient line */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary-500 to-transparent" />
-
-      {/* Background glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary-500/5 blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative">
@@ -50,7 +62,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-slate-400 text-sm leading-relaxed mb-6">
-              Full Stack Developer crafting web experiences with precision, creativity, and passion for clean code.
+              {bio}
             </p>
             <div className="flex gap-2">
               {socials.map((s) => {
@@ -68,8 +80,8 @@ export default function Footer() {
                   <motion.a
                     key={s.id || s.platform}
                     href={href}
-                    target={isPhone ? undefined : "_blank"}
-                    rel={isPhone ? undefined : "noopener noreferrer"}
+                    target={isPhone ? undefined : '_blank'}
+                    rel={isPhone ? undefined : 'noopener noreferrer'}
                     aria-label={s.platform}
                     whileHover={{ scale: 1.15, y: -3 }}
                     whileTap={{ scale: 0.95 }}
@@ -103,17 +115,17 @@ export default function Footer() {
           <div>
             <h4 className="font-display font-semibold text-white mb-5">Get In Touch</h4>
             <div className="space-y-3 text-sm text-slate-400">
-              <a href="mailto:anaikarmohammedfuzail57@gmail.com" className="flex items-center gap-2 hover:text-primary-400 transition-colors">
-                <Mail className="w-4 h-4 text-primary-500" />
-                anaikarmohammedfuzail57@gmail.com
+              <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-primary-400 transition-colors">
+                <Mail className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                <span className="truncate">{email}</span>
               </a>
-              <a href="tel:+918870539407" className="flex items-center gap-2 hover:text-primary-400 transition-colors">
-                <Phone className="w-4 h-4 text-primary-500" />
-                +91 8870539407
+              <a href={`tel:${phone.replace(/\s+/g, '')}`} className="flex items-center gap-2 hover:text-primary-400 transition-colors">
+                <Phone className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                {phone}
               </a>
               <p className="flex items-start gap-2">
                 <span className="text-primary-500 mt-0.5">📍</span>
-                Pernambut, Tamil Nadu, India
+                {location}
               </p>
             </div>
           </div>
@@ -139,8 +151,10 @@ export default function Footer() {
             </a>
           </p>
           <div className="flex items-center gap-4">
-            <span className="text-slate-600 text-xs">React · Django · Three.js</span>
+            <span className="text-slate-600 text-xs">React · Django · Tailwind CSS</span>
             <motion.button
+              type="button"
+              aria-label="Scroll to top"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               onClick={scrollToTop}

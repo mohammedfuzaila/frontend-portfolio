@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Calendar, Clock, Tag, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -16,47 +16,32 @@ const cardColors = [
   'from-emerald-400 to-teal-500',
 ]
 
-export default function BlogSection({ backendOnline }) {
-  const [blogs, setBlogs] = useState(null)
+export default function BlogSection({ backendOnline, loaded, initialBlogs }) {
+  const [fetchedBlogs, setFetchedBlogs] = useState(null)
 
   useEffect(() => {
+    if (loaded !== undefined) return
     fetchBlogs({ is_published: true }).then(({ data }) => {
       const d = data?.results || data
-      if (Array.isArray(d)) setBlogs(d.slice(0, 3))
-    }).catch(() => { setBlogs([]) })
-  }, [])
+      if (Array.isArray(d)) setFetchedBlogs(d.slice(0, 3))
+    }).catch(() => { setFetchedBlogs([]) })
+  }, [loaded])
 
-  if (!backendOnline) {
-    return (
-      <section id="blog" className="section bg-transparent relative overflow-hidden">
-        <div className="section-container relative">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
-          >
-            <span className="tech-badge mb-4 inline-block">Blog</span>
-            <h2 className="section-title">
-              Latest <span className="gradient-text">Insights</span>
-            </h2>
-            <p className="section-subtitle mx-auto text-center">
-              Thoughts on development, design, and technology
-            </p>
-          </motion.div>
-        </div>
-      </section>
-    )
-  }
+  const blogs = (initialBlogs && initialBlogs.length > 0)
+    ? initialBlogs.slice(0, 3)
+    : (fetchedBlogs && fetchedBlogs.length > 0
+      ? fetchedBlogs
+      : (loaded && !backendOnline ? fallback : null))
 
-  if (!blogs || blogs.length === 0) return null;
+  if (!blogs || blogs.length === 0) return null
 
   return (
     <section id="blog" className="section bg-transparent relative overflow-hidden">
       <div className="section-container relative">
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           className="flex items-end justify-between mb-12"
         >
           <div>
@@ -70,7 +55,7 @@ export default function BlogSection({ backendOnline }) {
           </div>
           <Link
             to="/blog"
-            className="hidden sm:flex items-center gap-2 text-primary-600 font-semibold hover:gap-3 transition-all"
+            className="hidden sm:flex items-center gap-2 text-[var(--primary)] font-semibold hover:gap-3 transition-all"
           >
             All Posts <ArrowRight className="w-4 h-4" />
           </Link>
@@ -81,24 +66,31 @@ export default function BlogSection({ backendOnline }) {
             <motion.div
               key={post.id}
               initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
               whileHover={{ y: -6 }}
-              className="glass-card rounded-2xl overflow-hidden cursor-pointer group shadow-card hover:shadow-card-hover transition-all duration-300"
+              className="glass-card rounded-2xl overflow-hidden group shadow-card hover:shadow-card-hover transition-all duration-300 flex flex-col"
             >
-              {/* Cover */}
               <div className={`h-44 bg-gradient-to-br ${cardColors[i % cardColors.length]} relative overflow-hidden`}>
-                <div className="absolute inset-0 bg-black/10" />
+                {post.cover_image_url && (
+                  <img
+                    src={post.cover_image_url}
+                    alt={post.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                )}
+                <div className="absolute inset-0 bg-black/20" />
                 <div className="absolute top-4 left-4">
-                  <span className="bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/30">
+                  <span className="bg-black/40 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/20">
                     {post.category}
                   </span>
                 </div>
               </div>
 
-              <div className="p-5">
-                {/* Meta */}
-                <div className="flex items-center gap-4 text-xs text-slate-400 mb-3">
+              <div className="p-5 flex-1 flex flex-col">
+                <div className="flex items-center gap-4 text-xs text-[var(--text-muted)] mb-3">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" />
                     {new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -109,13 +101,12 @@ export default function BlogSection({ backendOnline }) {
                   </span>
                 </div>
 
-                <h3 className="font-display font-bold text-slate-800 text-lg mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors">
+                <h3 className="font-display font-bold text-[var(--text-primary)] text-lg mb-2 line-clamp-2 group-hover:text-[var(--primary)] transition-colors">
                   {post.title}
                 </h3>
-                <p className="text-slate-500 text-sm line-clamp-2 mb-4">{post.excerpt}</p>
+                <p className="text-[var(--text-secondary)] text-sm line-clamp-2 mb-4">{post.excerpt}</p>
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 mt-auto">
                   {(post.tags || []).slice(0, 3).map((tag) => (
                     <span key={tag} className="tech-badge text-xs">
                       <Tag className="w-3 h-3 mr-0.5" />{tag}
@@ -125,7 +116,7 @@ export default function BlogSection({ backendOnline }) {
 
                 <Link
                   to={`/blog/${post.slug}`}
-                  className="flex items-center gap-1 text-primary-600 text-sm font-semibold mt-4 hover:gap-2 transition-all"
+                  className="flex items-center gap-1 text-[var(--primary)] text-sm font-semibold mt-4 hover:gap-2 transition-all"
                 >
                   Read More <ArrowRight className="w-3.5 h-3.5" />
                 </Link>

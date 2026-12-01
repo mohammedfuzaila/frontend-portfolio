@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Wrench, Loader2, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import HeroSection from '../components/HeroSection'
 import AboutSection from '../components/AboutSection'
@@ -6,59 +8,195 @@ import SkillsSection from '../components/SkillsSection'
 import ServicesSection from '../components/ServicesSection'
 import ProjectsSection from '../components/ProjectsSection'
 import ExperienceSection from '../components/ExperienceSection'
+import EducationSection from '../components/EducationSection'
 import CertificatesSection from '../components/CertificatesSection'
 import TestimonialsSection from '../components/TestimonialsSection'
 import BlogSection from '../components/BlogSection'
 import ContactSection from '../components/ContactSection'
 import Footer from '../components/Footer'
-import { fetchSettings } from '../api'
+import { fetchPortfolio } from '../api'
+import { useAuth } from '../context/AuthContext'
+
+const DEFAULT_SETTINGS = {
+  show_hero: true,
+  show_about: true,
+  show_skills: true,
+  show_services: true,
+  show_projects: true,
+  show_experience: true,
+  show_education: true,
+  show_certificates: true,
+  show_testimonials: true,
+  show_blog: true,
+  show_contact: true,
+  maintenance_mode: false,
+}
 
 export default function HomePage() {
-  const [settings, setSettings] = useState({
-    show_hero: true,
-    show_about: true,
-    show_skills: true,
-    show_services: true,
-    show_projects: true,
-    show_experience: true,
-    show_certificates: true,
-    show_testimonials: true,
-    show_blog: true,
-    show_contact: true,
-  })
+  const [portfolio, setPortfolio] = useState(null)
+  const [loaded, setLoaded] = useState(false)
   const [backendOnline, setBackendOnline] = useState(false)
+  const [slowWakeup, setSlowWakeup] = useState(false)
+  const [dismissedWakeup, setDismissedWakeup] = useState(false)
+  const { user } = useAuth()
 
   useEffect(() => {
-    // Force scroll to top on reload
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual'
     }
     window.scrollTo(0, 0)
 
-    fetchSettings().then(({ data }) => {
-      if (data) setSettings(prev => ({ ...prev, ...data }))
-      setBackendOnline(true)
-    }).catch(() => {
-      setBackendOnline(false)
-    })
+    const wakeupTimer = setTimeout(() => setSlowWakeup(true), 2000)
+
+    fetchPortfolio()
+      .then(({ data }) => {
+        if (data) setPortfolio(data)
+        setBackendOnline(true)
+      })
+      .catch(() => {
+        setBackendOnline(false)
+      })
+      .finally(() => {
+        clearTimeout(wakeupTimer)
+        setLoaded(true)
+      })
+
+    return () => clearTimeout(wakeupTimer)
   }, [])
+
+  const settings = { ...DEFAULT_SETTINGS, ...(portfolio?.settings || {}) }
+
+  if (loaded && settings.maintenance_mode && !user) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center bg-[var(--bg-primary)] text-[var(--text-primary)] relative z-10">
+        <div className="w-16 h-16 rounded-2xl bg-[var(--primary)]/10 border border-[var(--primary)]/30 flex items-center justify-center mb-6">
+          <Wrench className="w-8 h-8 text-[var(--primary)]" />
+        </div>
+        <h1 className="font-display text-4xl sm:text-5xl font-black mb-4">
+          Under <span className="gradient-text">Maintenance</span>
+        </h1>
+        <p className="text-[var(--text-secondary)] max-w-md mb-6">
+          I'm currently updating the site with new work and improvements. Please check back shortly!
+        </p>
+        <div className="flex flex-wrap gap-3 justify-center">
+          {settings.contact_email && (
+            <a href={`mailto:${settings.contact_email}`} className="btn-secondary">
+              {settings.contact_email}
+            </a>
+          )}
+          <Link to="/admin" className="btn-ghost text-xs">
+            Admin Login
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen">
-      <Navbar />
+      {!loaded && slowWakeup && !dismissedWakeup && (
+        <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[var(--bg-secondary)]/95 border border-[var(--primary)]/30 text-xs font-medium text-[var(--text-primary)] shadow-lg backdrop-blur-md">
+          <Loader2 className="w-3.5 h-3.5 text-[var(--primary)] animate-spin" />
+          <span>Syncing live backend…</span>
+          <button
+            type="button"
+            onClick={() => setDismissedWakeup(true)}
+            aria-label="Dismiss status notice"
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] ml-1"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+      {loaded && settings.maintenance_mode && user && (
+        <div className="fixed bottom-4 right-4 z-50 px-4 py-2 rounded-full bg-amber-500/90 text-slate-950 text-xs font-bold shadow-lg backdrop-blur-md">
+          Maintenance Mode ON (Admin Preview)
+        </div>
+      )}
+      <Navbar settings={settings} />
       <main>
-        {settings.show_hero && <HeroSection backendOnline={backendOnline} />}
-        {settings.show_about && <AboutSection backendOnline={backendOnline} />}
-        {settings.show_skills && <SkillsSection backendOnline={backendOnline} />}
-        {settings.show_services && <ServicesSection backendOnline={backendOnline} />}
-        {settings.show_projects && <ProjectsSection backendOnline={backendOnline} />}
-        {settings.show_experience && <ExperienceSection backendOnline={backendOnline} />}
-        {settings.show_certificates && <CertificatesSection backendOnline={backendOnline} />}
-        {settings.show_testimonials && <TestimonialsSection backendOnline={backendOnline} />}
-        {settings.show_blog && <BlogSection backendOnline={backendOnline} />}
-        {settings.show_contact && <ContactSection backendOnline={backendOnline} />}
+        {settings.show_hero && (
+          <HeroSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialHero={portfolio?.hero}
+            initialSocials={portfolio?.social_links}
+          />
+        )}
+        {settings.show_about && (
+          <AboutSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialAbout={portfolio?.about}
+            initialHero={portfolio?.hero}
+          />
+        )}
+        {settings.show_skills && (
+          <SkillsSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialSkills={portfolio?.skills}
+            initialAbout={portfolio?.about}
+          />
+        )}
+        {settings.show_projects && (
+          <ProjectsSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialProjects={portfolio?.projects}
+          />
+        )}
+        {settings.show_experience && (
+          <ExperienceSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialExperience={portfolio?.experience}
+          />
+        )}
+        {settings.show_education && (
+          <EducationSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialEducation={portfolio?.experience}
+          />
+        )}
+        {settings.show_services && (
+          <ServicesSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialServices={portfolio?.services}
+          />
+        )}
+        {settings.show_certificates && (
+          <CertificatesSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialCertificates={portfolio?.certificates}
+          />
+        )}
+        {settings.show_testimonials && (
+          <TestimonialsSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialTestimonials={portfolio?.testimonials}
+          />
+        )}
+        {settings.show_blog && (
+          <BlogSection
+            backendOnline={backendOnline}
+            loaded={loaded}
+            initialBlogs={portfolio?.blogs}
+          />
+        )}
+        {settings.show_contact && (
+          <ContactSection
+            backendOnline={backendOnline}
+            settings={settings}
+            initialSocials={portfolio?.social_links}
+          />
+        )}
       </main>
-      <Footer />
+      <Footer settings={settings} initialSocials={portfolio?.social_links} />
     </div>
   )
 }

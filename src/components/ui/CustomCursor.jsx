@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 export default function CustomCursor() {
   const dotRef = useRef(null)
@@ -32,15 +32,18 @@ export default function CustomCursor() {
     }
     animate()
 
-    const onEnter = () => {
-      if (ringRef.current) {
+    const onMouseOver = (e) => {
+      if (!ringRef.current) return
+      if (e.target.closest('a, button, [data-cursor]')) {
         ringRef.current.style.width = '48px'
         ringRef.current.style.height = '48px'
         ringRef.current.style.borderColor = 'rgba(0, 212, 255, 0.5)'
       }
     }
-    const onLeave = () => {
-      if (ringRef.current) {
+
+    const onMouseOut = (e) => {
+      if (!ringRef.current) return
+      if (e.target.closest('a, button, [data-cursor]')) {
         ringRef.current.style.width = '32px'
         ringRef.current.style.height = '32px'
         ringRef.current.style.borderColor = 'rgba(108, 99, 255, 0.4)'
@@ -48,14 +51,14 @@ export default function CustomCursor() {
     }
 
     document.addEventListener('mousemove', move)
-    document.querySelectorAll('a, button, [data-cursor]').forEach((el) => {
-      el.addEventListener('mouseenter', onEnter)
-      el.addEventListener('mouseleave', onLeave)
-    })
+    document.addEventListener('mouseover', onMouseOver)
+    document.addEventListener('mouseout', onMouseOut)
 
     return () => {
       document.body.style.cursor = ''
       document.removeEventListener('mousemove', move)
+      document.removeEventListener('mouseover', onMouseOver)
+      document.removeEventListener('mouseout', onMouseOut)
       cancelAnimationFrame(raf)
     }
   }, [])

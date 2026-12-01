@@ -1,89 +1,194 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ExternalLink, X, Filter } from 'lucide-react'
+import { ExternalLink, X, Filter, ArrowUpRight, Smartphone, CheckCircle2 } from 'lucide-react'
 import { FaGithub as Github } from 'react-icons/fa'
-import { fetchProjects, updateProject, deleteProject } from '../api'
-import { useAuth } from '../context/AuthContext'
-import toast from 'react-hot-toast'
+import { fetchProjects, trackEvent } from '../api'
 import TiltCard from './ui/TiltCard'
 
 const CATEGORIES = [
   { key: 'all', label: 'All Projects' },
-  { key: 'web', label: 'Web Dev' },
+  { key: 'saas', label: 'SaaS & Production' },
   { key: 'fullstack', label: 'Full Stack' },
+  { key: 'web', label: 'Web Dev' },
+  { key: 'mobile', label: 'Mobile' },
   { key: 'backend', label: 'Backend' },
   { key: 'ui', label: 'UI/UX' },
+  { key: 'other', label: 'Other' },
 ]
 
 const fallbackProjects = [
-  { id: 1, title: 'Anaikar Infotech', description: 'IT solutions company website with modern design.', tech_tags: ['HTML', 'CSS', 'JavaScript'], category: 'web', live_url: 'https://anaikarinfotech-fuzail.netlify.app/', github_url: 'https://github.com/mohammedfuzaila/ANAIKAR-INFOTECH', is_featured: true },
-  { id: 2, title: 'Take a Break — Tourism', description: 'Tourism website with destination discovery features.', tech_tags: ['Bootstrap', 'HTML', 'CSS'], category: 'web', live_url: 'https://bootstrap-fuzailproject.netlify.app/', github_url: 'https://github.com/mohammedfuzaila/BOOTSTRAP-PROJECT', is_featured: true },
-  { id: 3, title: 'PartyPulse Events', description: 'Professional event management company website.', tech_tags: ['WordPress', 'CSS'], category: 'web', live_url: 'https://partypulse-fuzailwordpress.netlify.app/', github_url: '', is_featured: true },
-  { id: 4, title: 'ModWalk Footwears', description: 'Responsive footwear showcase with smooth navigation.', tech_tags: ['HTML', 'CSS', 'JavaScript'], category: 'web', live_url: 'https://modwalkfootwears.netlify.app/', github_url: 'https://github.com/mohammedfuzaila/mold-walk-footwear', is_featured: false },
-  { id: 5, title: 'Pernambut Times', description: 'Local news and community information portal.', tech_tags: ['HTML', 'CSS', 'JavaScript'], category: 'web', live_url: 'https://pernambuttimes57.netlify.app/', github_url: 'https://github.com/mohammedfuzaila/pbt-time-single-file', is_featured: false },
-  { id: 6, title: 'Dreamy Delight', description: 'Cake shop ordering platform with visual appeal.', tech_tags: ['HTML', 'CSS', 'JavaScript'], category: 'web', live_url: 'https://dreamydelight.netlify.app/', github_url: 'https://github.com/mohammedfuzaila/DREAMY-DELIGHT', is_featured: false },
+  {
+    id: 1,
+    title: 'TokenX: Clinic Token & Live Queue Platform',
+    role_label: 'Lead QA & Full Stack Intern · Onsys Infotech',
+    description: 'Live SaaS clinic token and real-time queue platform for web and Android (Google Play) with background notification queuing.',
+    highlights: [
+      'Coordinated testing of the background notification queue rollout so clinic staff never wait on message sends',
+      'Organized end-to-end intern test passes across Host app, User app, and API',
+      'Verified retries, failure logs, and Notification Queue UI in staging before production rollout',
+    ],
+    tech_tags: ['ASP.NET Core (.NET 10)', 'EF Core', 'SQL Server', 'FCM', 'Python Automation', 'Capacitor'],
+    category: 'saas',
+    live_url: 'https://tokenx.in',
+    play_store_url: 'https://play.google.com/store/search?q=TokenX&c=apps',
+    github_url: '',
+    is_featured: true,
+  },
+  {
+    id: 2,
+    title: 'MasjidLocator: Deen Companion',
+    role_label: 'Full Stack & Mobile QA Intern · Onsys Infotech',
+    description: 'Location-based Mosque Locator, Prayer Timings, Hijri Calendar, and offline-first Android companion on web and Google Play.',
+    highlights: [
+      'Built Mosque Locator with map view (Leaflet, OpenStreetMap) and nearest-first results',
+      'Built Prayer Timings and Hijri Calendar features with next-jama\'ah tracking',
+      'Ran Playwright UI checks via MCP and tested Android offline sync before every Play Store release',
+    ],
+    tech_tags: ['ASP.NET Core (.NET 10)', 'JWT', 'SQL Server', 'Leaflet / OpenStreetMap', 'Capacitor', 'Playwright MCP'],
+    category: 'saas',
+    live_url: 'https://masjidlocator.in',
+    play_store_url: 'https://play.google.com/store/search?q=MasjidLocator&c=apps',
+    github_url: '',
+    is_featured: true,
+  },
+  {
+    id: 3,
+    title: 'Dreamy Delight: Homemade Cake Platform',
+    role_label: 'Personal Full Stack Project',
+    description: 'Responsive bakery storefront presenting 20+ cake categories powered by React.js, Python, Django REST Framework, and JWT.',
+    highlights: [
+      'Built responsive bakery storefront presenting 20+ cake categories with dynamic listings',
+      'Developed React.js frontend and Django REST backend serving product/category JSON',
+    ],
+    tech_tags: ['React.js', 'Python', 'Django', 'Django ORM', 'REST APIs', 'JWT'],
+    category: 'fullstack',
+    live_url: 'https://mydreamydelight.in',
+    play_store_url: '',
+    github_url: 'https://github.com/mohammedfuzaila/DREAMY-DELIGHT',
+    is_featured: true,
+  },
 ]
 
 const gradients = [
-  'from-purple-400 via-primary-400 to-accent-400',
-  'from-rose-400 via-pink-400 to-fuchsia-400',
-  'from-emerald-400 via-teal-400 to-cyan-400',
-  'from-amber-400 via-orange-400 to-red-400',
-  'from-indigo-400 via-blue-400 to-primary-400',
-  'from-violet-400 via-purple-400 to-fuchsia-400',
+  'from-sky-500/30 via-primary-500/20 to-violet-500/30',
+  'from-emerald-500/30 via-teal-500/20 to-cyan-500/30',
+  'from-indigo-500/30 via-purple-500/20 to-pink-500/30',
 ]
 
 function ProjectCard({ project, index, onClick }) {
   const gradient = gradients[index % gradients.length]
+  const highlights = Array.isArray(project.highlights) ? project.highlights : []
 
   return (
     <TiltCard>
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: (index % 6) * 0.08 }}
-        className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-[2rem] overflow-hidden cursor-pointer group transition-all duration-500 h-full hover:border-[var(--primary)]/50 hover:shadow-[0_8px_30px_rgba(56,189,248,0.15)] flex flex-col relative"
+        transition={{ duration: 0.45, delay: (index % 6) * 0.07 }}
+        className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-[2rem] overflow-hidden cursor-pointer group transition-all duration-500 h-full hover:border-[var(--primary)]/50 hover:shadow-[0_12px_36px_rgba(56,189,248,0.14)] flex flex-col relative"
         onClick={() => onClick(project)}
       >
-        {/* Glowing orb behind the card on hover */}
-        <div className="absolute inset-0 bg-[var(--primary)]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-        {/* Project Image */}
-        <div className="relative h-56 overflow-hidden bg-slate-900 border-b border-[var(--border)]">
+        <div className="relative h-48 overflow-hidden bg-slate-900 border-b border-[var(--border)]">
           {project.image_url ? (
-            <img 
-              src={project.image_url} 
-              alt={project.title} 
-              className="w-full h-full object-cover transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+            <img
+              src={project.image_url}
+              alt={project.title}
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
-            <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center`}>
-              <span className="font-display font-bold text-white text-3xl opacity-40 group-hover:opacity-60 transition-opacity">
-                {project.title.slice(0, 2).toUpperCase()}
+            <div className={`w-full h-full bg-gradient-to-br ${gradient} flex flex-col items-center justify-center p-6 text-center`}>
+              <span className="font-display font-black text-white/25 text-4xl tracking-tight">
+                {project.title.split(':')[0]}
               </span>
             </div>
           )}
-          
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] via-transparent to-transparent opacity-80" />
-          
-          {project.is_featured && (
-            <div className="absolute top-4 left-4 bg-[var(--primary)] text-white text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full shadow-[0_0_15px_rgba(56,189,248,0.5)] z-10 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              Featured
+
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] via-transparent to-transparent opacity-85" />
+
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
+            {project.is_featured ? (
+              <span className="bg-[var(--primary)] text-white text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full shadow flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                Featured
+              </span>
+            ) : (
+              <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-white/90 text-[10px] uppercase tracking-wider font-semibold">
+                {project.category}
+              </span>
+            )}
+            {project.play_store_url && (
+              <span className="px-2.5 py-1 rounded-full bg-emerald-500/90 text-white text-[10px] uppercase tracking-wider font-bold">
+                Google Play
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="p-6 flex-1 flex flex-col relative z-10">
+          {project.role_label && (
+            <div className="text-[11px] font-mono font-semibold text-[var(--primary)] mb-1.5 uppercase tracking-wide">
+              {project.role_label}
             </div>
           )}
-          
-          {/* Hover overlay actions */}
-          <div className="absolute inset-0 bg-[var(--bg-primary)]/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
+
+          <h3 className="font-display font-bold text-[var(--text-primary)] text-xl mb-2.5 group-hover:text-[var(--primary)] transition-colors leading-snug">
+            {project.title}
+          </h3>
+
+          <p className="text-[var(--text-secondary)] text-sm mb-4 leading-relaxed line-clamp-2">
+            {project.description}
+          </p>
+
+          {highlights.length > 0 && (
+            <ul className="space-y-1.5 mb-5">
+              {highlights.slice(0, 2).map((h, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-[var(--text-muted)]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] flex-shrink-0 mt-0.5" />
+                  <span className="line-clamp-1">{h}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-wrap gap-1.5 mt-auto mb-4">
+            {(project.tech_tags || []).slice(0, 4).map((tag) => (
+              <span key={tag} className="px-2.5 py-1 rounded-md bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-muted)] text-[11px] font-mono">
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 pt-3 border-t border-[var(--border)]">
             {project.live_url && (
               <a
                 href={project.live_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="w-12 h-12 rounded-full bg-white text-[var(--primary)] flex items-center justify-center hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  trackEvent('project_live_click', project.title, project.id)
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:underline"
               >
-                <ExternalLink className="w-5 h-5" />
+                <ExternalLink className="w-3.5 h-3.5" />
+                Live Web
+              </a>
+            )}
+            {project.play_store_url && (
+              <a
+                href={project.play_store_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  trackEvent('project_play_click', project.title, project.id)
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:underline ml-2"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                Play Store
               </a>
             )}
             {project.github_url && (
@@ -91,28 +196,16 @@ function ProjectCard({ project, index, onClick }) {
                 href={project.github_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="w-12 h-12 rounded-full bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center hover:scale-110 hover:bg-[var(--primary)] hover:border-[var(--primary)] hover:text-white transition-all duration-300"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  trackEvent('project_github_click', project.title, project.id)
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--primary)] ml-auto"
               >
-                <Github className="w-5 h-5" />
+                <Github className="w-3.5 h-3.5" />
+                GitHub
               </a>
             )}
-          </div>
-        </div>
-
-        <div className="p-6 flex-1 flex flex-col relative z-10">
-          <h3 className="font-display font-bold text-[var(--text-primary)] text-xl mb-3 group-hover:text-[var(--primary)] transition-colors">
-            {project.title}
-          </h3>
-          <p className="text-[var(--text-secondary)] text-sm line-clamp-2 mb-5 leading-relaxed">
-            {project.description}
-          </p>
-          <div className="flex flex-wrap gap-2 mt-auto">
-            {(project.tech_tags || []).slice(0, 4).map((tag) => (
-              <span key={tag} className="px-2.5 py-1 rounded-md bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-muted)] text-[11px] font-medium tracking-wide uppercase">
-                {tag}
-              </span>
-            ))}
           </div>
         </div>
       </motion.div>
@@ -120,95 +213,126 @@ function ProjectCard({ project, index, onClick }) {
   )
 }
 
-function ProjectModal({ project, onClose, isAdmin, onEdit }) {
+function ProjectModal({ project, onClose, showDetailLink }) {
+  useEffect(() => {
+    if (!project) return
+    const handler = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [project, onClose])
+
   if (!project) return null
+  const highlights = Array.isArray(project.highlights) ? project.highlights : []
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/65 backdrop-blur-sm"
       onClick={onClose}
     >
       <motion.div
-        initial={{ y: '100%', opacity: 0, scale: 0.95 }}
+        initial={{ y: '100%', opacity: 0, scale: 0.96 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: '100%', opacity: 0, scale: 0.95 }}
+        exit={{ y: '100%', opacity: 0, scale: 0.96 }}
         transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-        className="bg-[var(--bg-secondary)] border border-[var(--border)] w-full sm:max-w-3xl rounded-t-[2.5rem] sm:rounded-[2.5rem] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.5)] max-h-[92dvh] flex flex-col relative"
+        className="bg-[var(--bg-secondary)] border border-[var(--border)] w-full sm:max-w-3xl rounded-t-[2rem] sm:rounded-[2rem] overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col relative"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Always-visible close button row */}
         <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
           <button
+            type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-[var(--primary)] hover:scale-110 transition-all duration-300"
+            aria-label="Close project modal"
+            className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-[var(--primary)] transition-all duration-300"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Scrollable body */}
         <div className="overflow-y-auto flex-1 hide-scrollbar">
-          {/* Image / gradient banner */}
-          <div className="h-56 sm:h-72 overflow-hidden bg-slate-950 relative flex-shrink-0">
+          <div className="h-52 sm:h-64 overflow-hidden bg-slate-950 relative flex-shrink-0">
             {project.image_url ? (
-              <img
-                src={project.image_url}
-                alt={project.title}
-                className="w-full h-full object-cover"
-              />
+              <img src={project.image_url} alt={project.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[var(--primary)] to-[var(--accent-violet)] flex items-center justify-center">
-                <span className="font-display font-black text-white text-5xl opacity-30">
-                  {project.title.slice(0, 2).toUpperCase()}
+              <div className="w-full h-full bg-gradient-to-br from-[var(--primary)]/40 to-[var(--accent-violet)]/40 flex items-center justify-center p-6">
+                <span className="font-display font-black text-white/30 text-4xl sm:text-5xl text-center">
+                  {project.title.split(':')[0]}
                 </span>
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] via-transparent to-transparent opacity-90" />
           </div>
 
-          {/* Content */}
-          <div className="p-6 sm:p-10 -mt-16 relative z-10">
-            <div className="inline-block px-3 py-1 bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary)] text-xs font-bold uppercase tracking-wider rounded-md mb-4">
-              {project.category}
+          <div className="p-6 sm:p-10 -mt-14 relative z-10">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="px-3 py-1 bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary)] text-xs font-bold uppercase tracking-wider rounded-md">
+                {project.category}
+              </span>
+              {project.role_label && (
+                <span className="px-3 py-1 bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-mono rounded-md">
+                  {project.role_label}
+                </span>
+              )}
             </div>
-            
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-[var(--text-primary)] mb-4 break-words leading-tight">{project.title}</h2>
-            
-            <p className="text-[var(--text-secondary)] text-base sm:text-lg mb-8 leading-relaxed break-words font-light">
+
+            <h2 className="font-display text-2xl sm:text-4xl font-black text-[var(--text-primary)] mb-4 break-words leading-tight">
+              {project.title}
+            </h2>
+
+            <p className="text-[var(--text-secondary)] text-base sm:text-lg mb-6 leading-relaxed break-words">
               {project.long_description || project.description}
             </p>
-            
-            <div className="mb-10">
-              <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider mb-4">Technologies Used</h4>
+
+            {highlights.length > 0 && (
+              <div className="mb-8">
+                <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-3">
+                  Key Contributions &amp; Impact
+                </h4>
+                <ul className="space-y-2.5">
+                  {highlights.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
+                      <CheckCircle2 className="w-4 h-4 text-[var(--primary)] flex-shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="mb-8">
+              <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-3">Technologies Used</h4>
               <div className="flex flex-wrap gap-2">
                 {(project.tech_tags || []).map((tag) => (
-                  <span key={tag} className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] text-sm font-medium">
+                  <span key={tag} className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-mono">
                     {tag}
                   </span>
                 ))}
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row flex-wrap gap-4 pt-6 border-t border-[var(--border)]">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-6 border-t border-[var(--border)]">
               {project.live_url && (
                 <a href={project.live_url} target="_blank" rel="noopener noreferrer" className="btn-primary flex-1 sm:flex-none">
-                  <ExternalLink className="w-5 h-5" /> <span>Live Preview</span>
+                  <ExternalLink className="w-4 h-4" /> <span>Live Web App</span>
+                </a>
+              )}
+              {project.play_store_url && (
+                <a href={project.play_store_url} target="_blank" rel="noopener noreferrer" className="btn-secondary flex-1 sm:flex-none">
+                  <Smartphone className="w-4 h-4" /> <span>Google Play</span>
                 </a>
               )}
               {project.github_url && (
                 <a href={project.github_url} target="_blank" rel="noopener noreferrer" className="btn-secondary flex-1 sm:flex-none">
-                  <Github className="w-5 h-5" /> <span>Source Code</span>
+                  <Github className="w-4 h-4" /> <span>Source Code</span>
                 </a>
               )}
-              
-              {isAdmin && (
-                <div className="flex items-center gap-3 sm:ml-auto w-full sm:w-auto mt-4 sm:mt-0">
-                  <button onClick={() => onEdit(project)} className="text-sm px-5 py-3 rounded-full bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--primary)] hover:text-white transition-colors flex-1 sm:flex-none font-bold">Edit</button>
-                  <button onClick={() => { if (confirm('Delete this project?')) onEdit({ ...project, __delete: true }) }} className="text-sm px-5 py-3 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex-1 sm:flex-none font-bold">Delete</button>
-                </div>
+              {showDetailLink && (
+                <Link to={`/projects/${project.id}`} onClick={onClose} className="btn-ghost sm:ml-auto">
+                  <span>Full Case Study</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
               )}
             </div>
           </div>
@@ -218,198 +342,101 @@ function ProjectModal({ project, onClose, isAdmin, onEdit }) {
   )
 }
 
-function ProjectEditModal({ project, onClose, onSubmit }) {
-  const [form, setForm] = useState({
-    title: project.title || '',
-    description: project.description || '',
-    long_description: project.long_description || '',
-    live_url: project.live_url || '',
-    github_url: project.github_url || '',
-    category: project.category || '',
-    is_featured: project.is_featured || false,
-    tech_tags: (project.tech_tags || []).join(', '),
-  })
-
-  const handleSave = (e) => {
-    e.preventDefault()
-    const values = {
-      title: form.title,
-      description: form.description,
-      long_description: form.long_description,
-      live_url: form.live_url,
-      github_url: form.github_url,
-      category: form.category,
-      is_featured: form.is_featured,
-      tech_tags: form.tech_tags.split(',').map((s) => s.trim()).filter(Boolean),
-    }
-    onSubmit(project.id, values)
-  }
-
-  return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <motion.form onSubmit={handleSave} className="bg-slate-900 rounded-2xl p-6 w-full max-w-2xl space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Edit Project</h3>
-          <button type="button" onClick={onClose} className="text-slate-400">Close</button>
-        </div>
-
-        <input className="w-full p-3 bg-slate-800 rounded-xl text-white" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title" />
-        <textarea className="w-full p-3 bg-slate-800 rounded-xl text-white" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Short description" />
-        <textarea className="w-full p-3 bg-slate-800 rounded-xl text-white" value={form.long_description} onChange={(e) => setForm({ ...form, long_description: e.target.value })} placeholder="Long description" />
-        <div className="grid grid-cols-2 gap-3">
-          <input className="p-3 bg-slate-800 rounded-xl text-white" value={form.live_url} onChange={(e) => setForm({ ...form, live_url: e.target.value })} placeholder="Live URL" />
-          <input className="p-3 bg-slate-800 rounded-xl text-white" value={form.github_url} onChange={(e) => setForm({ ...form, github_url: e.target.value })} placeholder="GitHub URL" />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <input className="p-3 bg-slate-800 rounded-xl text-white" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Category" />
-          <input className="p-3 bg-slate-800 rounded-xl text-white" value={form.tech_tags} onChange={(e) => setForm({ ...form, tech_tags: e.target.value })} placeholder="Tech tags (comma separated)" />
-        </div>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} />
-          <span className="text-sm text-slate-300">Featured</span>
-        </label>
-
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl bg-slate-700 text-white">Cancel</button>
-          <button type="submit" className="px-4 py-2 rounded-xl bg-primary-600 text-white">Save</button>
-        </div>
-      </motion.form>
-    </motion.div>
-  )
-}
-
-export default function ProjectsSection({ backendOnline }) {
-  const [projects, setProjects] = useState(null)
+export default function ProjectsSection({ backendOnline, loaded, initialProjects }) {
+  const [fetchedProjects, setFetchedProjects] = useState(null)
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedProject, setSelectedProject] = useState(null)
-  const [editing, setEditing] = useState(null)
-  const { user } = useAuth()
 
   useEffect(() => {
+    if (loaded !== undefined) return
     fetchProjects().then(({ data }) => {
       const items = data?.results || data
-      if (Array.isArray(items)) setProjects(items)
-    }).catch(() => { setProjects([]) })
-  }, [])
+      if (Array.isArray(items)) setFetchedProjects(items)
+    }).catch(() => { setFetchedProjects([]) })
+  }, [loaded])
 
-  if (!backendOnline) {
-    return (
-      <section id="projects" className="section bg-transparent relative overflow-hidden">
-        <div className="section-container">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
-          >
-            <span className="tech-badge mb-4 inline-block">Portfolio</span>
-            <h2 className="section-title">
-              Featured <span className="gradient-text">Projects</span>
-            </h2>
-            <p className="section-subtitle mx-auto text-center">
-              A showcase of my recent work and contributions
-            </p>
-          </motion.div>
-        </div>
-      </section>
-    )
-  }
+  const projects = (initialProjects && initialProjects.length > 0)
+    ? initialProjects
+    : (fetchedProjects && fetchedProjects.length > 0
+      ? fetchedProjects
+      : (loaded && !backendOnline ? fallbackProjects : null))
 
-  if (!projects || projects.length === 0) return null;
+  if (!projects || projects.length === 0) return null
+
+  const availableCategories = CATEGORIES.filter(
+    (c) => c.key === 'all' || projects.some((p) => p.category === c.key)
+  )
 
   const filtered = activeCategory === 'all'
     ? projects
     : projects.filter((p) => p.category === activeCategory)
 
-  const isAdmin = false
-
-  const handleDelete = async (id) => {
-    try {
-      await deleteProject(id)
-      setProjects((p) => p.filter((x) => x.id !== id))
-      toast.success('Project deleted')
-    } catch (err) { toast.error('Delete failed') }
-  }
-
-  const handleUpdate = async (id, values) => {
-    try {
-      const fd = new FormData()
-      Object.keys(values).forEach((k) => { if (values[k] !== undefined && values[k] !== null) fd.append(k, values[k]) })
-      const { data } = await updateProject(id, fd)
-      setProjects((list) => list.map((it) => it.id === id ? data : it))
-      toast.success('Project updated')
-      setEditing(null)
-    } catch (err) { toast.error('Update failed') }
-  }
-
   return (
     <section id="projects" className="section bg-transparent relative overflow-hidden">
       <div className="section-container">
-        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <span className="tech-badge mb-4 inline-block">Portfolio</span>
+          <span className="tech-badge mb-4 inline-block">Case Studies &amp; Production</span>
           <h2 className="section-title">
             Featured <span className="gradient-text">Projects</span>
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            A showcase of my recent work and contributions
+            Live SaaS releases, Google Play apps, and full-stack platforms I built and tested
           </p>
         </motion.div>
 
-        {/* Filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-wrap justify-center gap-2 mb-10"
-        >
-          {CATEGORIES.map((cat) => (
-            <motion.button
-              key={cat.key}
-              onClick={() => setActiveCategory(cat.key)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.97 }}
-              className={`flex items-center gap-1.5 px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
-                activeCategory === cat.key
-                  ? 'bg-[var(--primary)] text-white shadow-[0_0_20px_rgba(56,189,248,0.4)]'
-                  : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)]/30'
-              }`}
-            >
-              {cat.key === 'all' && <Filter className="w-4 h-4" />}
-              {cat.label}
-            </motion.button>
-          ))}
-        </motion.div>
+        {availableCategories.length > 2 && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-wrap justify-center gap-2 mb-10"
+          >
+            {availableCategories.map((cat) => (
+              <button
+                key={cat.key}
+                onClick={() => setActiveCategory(cat.key)}
+                className={`flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
+                  activeCategory === cat.key
+                    ? 'bg-[var(--primary)] text-white shadow-[0_0_20px_rgba(56,189,248,0.35)]'
+                    : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)]/30'
+                }`}
+              >
+                {cat.key === 'all' && <Filter className="w-3.5 h-3.5" />}
+                {cat.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
 
-        {/* Grid */}
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((project, i) => (
-              <ProjectCard key={project.id} project={project} index={i} onClick={setSelectedProject} />
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={i}
+                onClick={(proj) => {
+                  trackEvent('project_open', proj.title, proj.id)
+                  setSelectedProject(proj)
+                }}
+              />
             ))}
           </AnimatePresence>
         </motion.div>
       </div>
 
-      {/* Modal */}
       <AnimatePresence>
         {selectedProject && (
           <ProjectModal
             project={selectedProject}
             onClose={() => setSelectedProject(null)}
-            isAdmin={isAdmin}
-            onEdit={(proj) => {
-              // If __delete flag set, delete
-              if (proj.__delete) { handleDelete(proj.id); setSelectedProject(null); return }
-              setEditing(proj); setSelectedProject(null)
-            }}
+            showDetailLink={backendOnline}
           />
-        )}
-
-        {editing && (
-          <ProjectEditModal project={editing} onClose={() => setEditing(null)} onSubmit={handleUpdate} />
         )}
       </AnimatePresence>
     </section>

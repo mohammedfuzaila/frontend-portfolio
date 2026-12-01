@@ -1,15 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Code2, Sun, Moon } from 'lucide-react'
+import { Menu, X, Sun, Moon } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Contact', href: '#contact' },
+const ALL_NAV_LINKS = [
+  { label: 'Home', href: '#home', settingKey: 'show_hero' },
+  { label: 'About', href: '#about', settingKey: 'show_about' },
+  { label: 'Skills', href: '#skills', settingKey: 'show_skills' },
+  { label: 'Projects', href: '#projects', settingKey: 'show_projects' },
+  { label: 'Experience', href: '#experience', settingKey: 'show_experience' },
+  { label: 'Education', href: '#education', settingKey: 'show_education' },
+  { label: 'Contact', href: '#contact', settingKey: 'show_contact' },
 ]
 
 function ThemeToggleButton() {
@@ -36,16 +37,20 @@ function ThemeToggleButton() {
   )
 }
 
-export default function Navbar() {
+export default function Navbar({ settings }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('home')
+
+  const navLinks = useMemo(() => {
+    if (!settings) return ALL_NAV_LINKS
+    return ALL_NAV_LINKS.filter((l) => settings[l.settingKey] !== false)
+  }, [settings])
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 50)
 
-      // Update active section
       const sections = navLinks.map((l) => l.href.slice(1))
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i])
@@ -57,7 +62,7 @@ export default function Navbar() {
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [navLinks])
 
   const handleNav = (href) => {
     setMenuOpen(false)
@@ -66,55 +71,32 @@ export default function Navbar() {
     if (el) el.scrollIntoView({ behavior: 'smooth' })
   }
 
-const menuVariants = {
-  closed: {
-    clipPath: "circle(0px at calc(100% - 40px) 40px)",
-    transition: {
-      type: "spring",
-      stiffness: 400,
-      damping: 40
-    }
-  },
-  open: {
-    clipPath: "circle(150vh at calc(100% - 40px) 40px)",
-    transition: {
-      type: "spring",
-      stiffness: 30,
-      restDelta: 2
-    }
-  }
-};
-
   return (
     <>
       <motion.nav
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 w-full ${
-          scrolled ? 'glass-nav py-3' : 'bg-transparent py-6'
+          scrolled ? 'glass-nav py-3' : 'bg-transparent py-5'
         }`}
       >
-        {/* Sleek Glowing Gradient Border (visible only on scroll) */}
         <div className={`absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent transition-opacity duration-700 ${scrolled ? 'opacity-40' : 'opacity-0'}`} />
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex items-center justify-between relative z-10">
-          
-          {/* Logo (Left) */}
           <motion.a
             href="#home"
             onClick={(e) => { e.preventDefault(); handleNav('#home') }}
-            className="flex items-center gap-2 relative z-50 w-48"
-            whileHover={{ opacity: 0.8 }}
+            className="flex items-center gap-2 relative z-50 w-44"
+            whileHover={{ opacity: 0.85 }}
           >
             <span className="font-display font-black text-xl md:text-2xl tracking-tight text-[var(--text-primary)] flex items-center">
               fuzail<span className="text-[10px] md:text-xs font-mono font-bold text-[var(--primary)] bg-[var(--primary)]/10 px-1.5 py-0.5 rounded-md ml-1 translate-y-[-2px]">.script</span>
             </span>
           </motion.a>
 
-          {/* Desktop Nav Dock (Center) */}
           <div className="hidden lg:flex items-center justify-center flex-1">
-            <div className={`flex items-center gap-1 px-2 py-1.5 rounded-full transition-all duration-500 ${
+            <div className={`flex items-center gap-0.5 px-2 py-1.5 rounded-full transition-all duration-500 ${
               scrolled ? 'bg-white/5 border border-white/10 shadow-lg' : 'bg-transparent'
             }`}>
               {navLinks.map((link) => {
@@ -124,7 +106,7 @@ const menuVariants = {
                   <button
                     key={link.label}
                     onClick={() => handleNav(link.href)}
-                    className={`relative px-5 py-2 text-sm font-medium rounded-full transition-colors duration-300 ${
+                    className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors duration-300 ${
                       isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -149,24 +131,25 @@ const menuVariants = {
             </div>
           </div>
 
-          {/* CTA & Theme (Right) */}
-          <div className="hidden lg:flex items-center justify-end gap-5 w-48 relative z-50">
+          <div className="hidden lg:flex items-center justify-end gap-4 w-44 relative z-50">
             <ThemeToggleButton />
             <motion.button
               onClick={() => handleNav('#contact')}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-80 text-sm font-bold px-6 py-2.5 rounded-full transition-opacity"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-85 text-sm font-bold px-5 py-2.5 rounded-full transition-opacity"
             >
               Hire Me
             </motion.button>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <div className="lg:hidden flex items-center justify-end gap-3 w-48 relative z-[60]">
+          <div className="lg:hidden flex items-center justify-end gap-3 w-44 relative z-[60]">
             <ThemeToggleButton />
             <button
-              className="p-2 -mr-2 rounded-full text-white"
+              type="button"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              className="p-2 -mr-2 rounded-full text-[var(--text-primary)]"
               onClick={() => setMenuOpen(!menuOpen)}
             >
               <motion.div animate={{ rotate: menuOpen ? 90 : 0 }} transition={{ duration: 0.3 }}>
@@ -174,59 +157,57 @@ const menuVariants = {
               </motion.div>
             </button>
           </div>
-
         </div>
       </motion.nav>
 
-      {/* Ultra-Modern Blur Fade Mobile Menu */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             animate={{ opacity: 1, backdropFilter: 'blur(40px)' }}
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 bg-[var(--bg-primary)]/90 lg:hidden flex flex-col justify-center px-6"
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-40 bg-[var(--bg-primary)]/95 lg:hidden flex flex-col justify-center px-6"
           >
-            <ul className="flex flex-col gap-8 w-full max-w-sm mx-auto">
+            <ul className="flex flex-col gap-5 w-full max-w-sm mx-auto">
               {navLinks.map((link, i) => {
                 const isActive = active === link.href.slice(1)
                 return (
-                  <motion.li 
+                  <motion.li
                     key={link.label}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
-                    transition={{ delay: i * 0.05, duration: 0.4 }}
+                    transition={{ delay: i * 0.04, duration: 0.35 }}
                   >
                     <button
                       onClick={() => handleNav(link.href)}
-                      className={`w-full flex items-center justify-between text-3xl font-display font-bold transition-colors ${
+                      className={`w-full flex items-center justify-between text-2xl font-display font-bold transition-colors ${
                         isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {link.label}
                       {isActive && (
-                        <motion.div 
+                        <motion.div
                           layoutId="mobile-active-dot"
-                          className="w-2 h-2 rounded-full bg-[var(--primary)] shadow-[0_0_10px_var(--primary)]" 
+                          className="w-2 h-2 rounded-full bg-[var(--primary)] shadow-[0_0_10px_var(--primary)]"
                         />
                       )}
                     </button>
                   </motion.li>
                 )
               })}
-              
-              <motion.li 
+
+              <motion.li
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                transition={{ delay: navLinks.length * 0.05, duration: 0.4 }}
-                className="mt-4 pt-8 border-t border-[var(--border)]"
+                transition={{ delay: navLinks.length * 0.04, duration: 0.35 }}
+                className="mt-4 pt-6 border-t border-[var(--border)]"
               >
                 <button
                   onClick={() => handleNav('#contact')}
-                  className="w-full bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-80 text-lg font-bold py-4 rounded-full transition-opacity"
+                  className="w-full bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-85 text-lg font-bold py-4 rounded-full transition-opacity"
                 >
                   Hire Me
                 </button>

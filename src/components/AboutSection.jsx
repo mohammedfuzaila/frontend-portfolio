@@ -1,136 +1,124 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
 import { fetchAbout, fetchHero } from '../api'
-import { User, Code, Globe, Lightbulb } from 'lucide-react'
+import { User, Code, Globe, Lightbulb, Cpu, Users, Shield, Award, Languages, MapPin } from 'lucide-react'
 import TiltCard from './ui/TiltCard'
 
-function CounterStat({ end, label, suffix = '' }) {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true })
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (!inView) return
-    let start = 0
-    const duration = 1500
-    const step = Math.ceil(end / (duration / 16))
-    const timer = setInterval(() => {
-      start = Math.min(start + step, end)
-      setCount(start)
-      if (start >= end) clearInterval(timer)
-    }, 16)
-    return () => clearInterval(timer)
-  }, [inView, end])
-
-  return (
-    <div ref={ref} className="text-center">
-      <div className="font-display text-4xl font-black gradient-text">
-        {count}{suffix}
-      </div>
-      <div className="text-sm text-slate-300 font-medium mt-1">{label}</div>
-    </div>
-  )
+const diffIconMap = {
+  code: Code,
+  cpu: Cpu,
+  users: Users,
+  globe: Globe,
+  lightbulb: Lightbulb,
+  shield: Shield,
 }
 
 const fallback = {
-  bio_1: "Hello! I'm Anaikar Mohammed Fuzail, a passionate Full Stack Developer based in Pernambut, Tamil Nadu, India. My journey in web development began with curiosity, which quickly evolved into a deep passion for building innovative, user-centric applications.",
-  bio_2: "I specialize in React, Python, and Django, building complete end-to-end solutions. My approach combines clean code with creative problem-solving—ensuring every project is both functional and aesthetically pleasing.",
-  bio_3: "When I'm not coding, I explore new technologies, contribute to open-source, and share knowledge with the developer community. I believe in continuous learning to deliver cutting-edge solutions.",
-  projects_count: 15,
-  clients_count: 10,
-  years_experience: 2,
-  satisfaction_rate: 99,
+  bio_1: "Python Full Stack Developer and intern team lead based in Bengaluru, India, with hands-on experience building, testing, and deploying production web and hybrid mobile applications.",
+  bio_2: "Skilled in Python, Django, Django REST Framework (DRF), FastAPI, Pydantic, SQLAlchemy, and React.js, with database integration across SQL Server, PostgreSQL, and MySQL. At Onsys Infotech, I led a team of 4 interns through 2-week Scrum sprints to test and release two live SaaS products (TokenX and MasjidLocator) for web and Android.",
+  bio_3: "Experienced in AI-driven Playwright MCP test automation, GitHub MCP workflows, Capacitor hybrid mobile development, and performance optimization—achieving a 35% reduction in application loading time.",
+  headline_role: 'Software Engineer | Python Full Stack Developer',
+  location: 'Bengaluru, India',
+  highlight_tags: ['Python', 'Django / DRF', 'FastAPI', 'React.js', 'Playwright MCP', 'Capacitor'],
+  differentiators: [
+    { icon: 'code', title: 'Python & React Full Stack', desc: 'End-to-end APIs & UIs with Django, DRF, FastAPI, SQLAlchemy & React Hooks' },
+    { icon: 'cpu', title: 'AI QA & Playwright MCP', desc: 'Browser automation driven by AI agents over MCP, GitHub MCP & Python scripts' },
+    { icon: 'users', title: 'Scrum Lead & Hybrid Mobile', desc: 'Led 4-intern 2-week Scrum sprints shipping Capacitor Android & SaaS releases' },
+  ],
+  stats: [
+    { value: '3', suffix: '', label: 'Internships' },
+    { value: '2', suffix: '', label: 'Live SaaS Apps' },
+    { value: '35', suffix: '%', label: 'Faster Load' },
+    { value: '8.6', suffix: '/10', label: 'B.Sc GPA' },
+  ],
+  achievements: [
+    'Academic proficiency awards in 2024, 2025, and 2026',
+    'Department Secretary, coordinating students and departmental activities',
+    'Led 4-intern Scrum team shipping TokenX & MasjidLocator to Google Play',
+  ],
+  languages: ['English', 'Tamil', 'Urdu', 'Hindi'],
   show_open_to_work: true,
 }
 
-const highlights = [
-  { icon: Code, title: 'Clean Code', desc: 'Best practices & maintainable architecture' },
-  { icon: Globe, title: 'Full Stack', desc: 'Frontend to backend, end-to-end solutions' },
-  { icon: Lightbulb, title: 'Innovation', desc: 'Creative thinking for modern challenges' },
-]
-
-export default function AboutSection({ backendOnline }) {
-  const [about, setAbout] = useState(null)
-  const [profileImg, setProfileImg] = useState('')
+export default function AboutSection({ backendOnline, loaded, initialAbout, initialHero }) {
+  const [fetchedAbout, setFetchedAbout] = useState(null)
+  const [fetchedHero, setFetchedHero] = useState(null)
 
   useEffect(() => {
+    if (loaded !== undefined) return
     fetchAbout().then(({ data }) => {
-      if (data && data.bio_1) setAbout(data)
-    }).catch(() => { })
+      if (data && data.bio_1) setFetchedAbout(data)
+    }).catch(() => {})
 
     fetchHero().then(({ data }) => {
-      if (data && data.profile_image_url) {
-        setProfileImg(prev => prev || data.profile_image_url)
-      }
-    }).catch(() => { })
-  }, [])
+      if (data) setFetchedHero(data)
+    }).catch(() => {})
+  }, [loaded])
 
-  if (!backendOnline) {
-    return (
-      <section id="about" className="section bg-transparent relative overflow-hidden">
-        <div className="section-container relative">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <span className="tech-badge mb-4 inline-block">About Me</span>
-            <h2 className="section-title">Passionate Developer & <span className="gradient-text">Creative Thinker</span></h2>
-            <p className="section-subtitle mx-auto text-center">
-              Building meaningful digital experiences with code and creativity
-            </p>
-          </motion.div>
-        </div>
-      </section>
-    )
-  }
+  const about = (initialAbout && initialAbout.bio_1)
+    ? initialAbout
+    : (fetchedAbout || (loaded && !backendOnline ? fallback : null))
 
-  if (!about) return null;
+  if (!about) return null
+
+  const hero = initialHero || fetchedHero
+  const profileImg = about.profile_image_url || hero?.profile_image_url || ''
+  const tags = Array.isArray(about.highlight_tags) && about.highlight_tags.length > 0
+    ? about.highlight_tags
+    : fallback.highlight_tags
+  const differentiators = Array.isArray(about.differentiators) && about.differentiators.length > 0
+    ? about.differentiators
+    : fallback.differentiators
+  const stats = Array.isArray(about.stats) && about.stats.length > 0
+    ? about.stats
+    : [
+        { value: about.projects_count ?? 3, suffix: '', label: 'Internships' },
+        { value: about.clients_count ?? 2, suffix: '', label: 'Live SaaS Apps' },
+        { value: about.satisfaction_rate ?? 35, suffix: '%', label: 'Faster Load' },
+        { value: about.years_experience ?? 2, suffix: '+', label: 'Years Coding' },
+      ]
+  const achievements = Array.isArray(about.achievements) && about.achievements.length > 0
+    ? about.achievements
+    : fallback.achievements
+  const languages = Array.isArray(about.languages) && about.languages.length > 0
+    ? about.languages
+    : fallback.languages
 
   return (
     <section id="about" className="section bg-transparent relative overflow-hidden">
       <div className="section-container relative">
-        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
           <span className="tech-badge mb-4 inline-block">About Me</span>
-          <h2 className="section-title">Passionate Developer &amp; <span className="gradient-text">Creative Thinker</span></h2>
+          <h2 className="section-title">Engineering Craft &amp; <span className="gradient-text">Execution</span></h2>
           <p className="section-subtitle mx-auto text-center">
-            Building meaningful digital experiences with code and creativity
+            From backend APIs and React frontends to AI-automated QA and Scrum leadership
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          {/* Left — Image card */}
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+          {/* Left — Profile Card */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="relative flex flex-col items-center"
+            className="lg:col-span-5 flex flex-col items-center"
           >
-            {/* Card and Floating card wrapper */}
-            <div className="relative w-full max-w-[360px] sm:max-w-[380px]">
-              <TiltCard className="w-full aspect-[4/5] sm:aspect-[3/4]">
-                <div className="relative w-full h-full glass-card p-6 overflow-hidden rounded-3xl border border-white/10 flex flex-col items-center justify-center backdrop-blur-none group/card">
-                  {/* Glowing background auras */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl pointer-events-none" />
-                  <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent-500/10 rounded-full blur-3xl pointer-events-none" />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-primary-500/5 via-transparent to-accent-500/5 pointer-events-none" />
-
-                  {/* Modern dynamic border overlay */}
-                  <div className="absolute inset-0 border border-white/5 rounded-3xl pointer-events-none m-2" />
-
-                  {/* Profile image container or avatar */}
-                  <div className="relative z-10 w-full h-full rounded-2xl overflow-hidden bg-slate-950/40 border border-white/5 flex items-center justify-center shadow-inner animate-float">
+            <div className="relative w-full max-w-[360px]">
+              <TiltCard className="w-full aspect-[4/5]">
+                <div className="relative w-full h-full glass-card p-5 overflow-hidden rounded-3xl border border-[var(--border)] flex flex-col items-center justify-center backdrop-blur-none group/card">
+                  <div className="relative z-10 w-full h-full rounded-2xl overflow-hidden bg-slate-950/40 border border-white/5 flex items-center justify-center shadow-inner">
                     {profileImg ? (
                       <img
                         src={profileImg}
-                        alt="Anaikar Mohammed Fuzail"
+                        alt={hero?.name || 'Anaikar Mohammed Fuzail'}
+                        loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-105"
                       />
                     ) : (
@@ -142,71 +130,122 @@ export default function AboutSection({ backendOnline }) {
                 </div>
               </TiltCard>
 
-              {/* Floating Open to Work card */}
               {about.show_open_to_work !== false && (
                 <motion.div
-                  animate={{ y: [0, -8, 0] }}
+                  animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -bottom-6 -right-4 glass-card p-4 rounded-2xl shadow-card backdrop-blur-none z-20"
+                  className="absolute -bottom-5 -right-3 glass-card px-4 py-3 rounded-2xl shadow-card z-20"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-green-400 animate-pulse" />
-                    <span className="text-sm font-semibold text-slate-200">Open to Work</span>
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" />
+                    <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">Open to Work</span>
                   </div>
                 </motion.div>
               )}
             </div>
 
-            {/* Profile Info underneath the card */}
-            <div className="mt-12 text-center">
-              <h3 className="font-display text-3xl font-bold text-white mb-1.5">Anaikar Mohammed Fuzail</h3>
-              <p className="text-primary-500 font-semibold mb-2">Full Stack Developer</p>
-              <p className="text-slate-400 text-sm">📍 Pernambut, Tamil Nadu, India</p>
+            <div className="mt-10 text-center">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-1">
+                {hero?.name || 'Anaikar Mohammed Fuzail'}
+              </h3>
+              <p className="text-[var(--primary)] font-semibold text-sm sm:text-base mb-2">
+                {about.headline_role || fallback.headline_role}
+              </p>
+              <p className="text-[var(--text-muted)] text-sm inline-flex items-center gap-1.5 justify-center">
+                <MapPin className="w-3.5 h-3.5 text-[var(--primary)]" />
+                {about.location || fallback.location}
+              </p>
 
               <div className="flex gap-2 mt-4 flex-wrap justify-center">
-                {['React.js', 'Python', 'Django', 'JavaScript'].map((t) => (
-                  <span key={t} className="tech-badge">{t}</span>
+                {tags.map((t) => (
+                  <span key={t} className="tech-badge font-mono">{t}</span>
                 ))}
               </div>
             </div>
           </motion.div>
 
-          {/* Right — Bio */}
+          {/* Right — Bio, Differentiators, Stats, Achievements & Languages */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.7, delay: 0.1 }}
+            className="lg:col-span-7 space-y-6"
           >
-            <div className="space-y-4 mb-8">
+            <div className="space-y-4">
               {[about.bio_1, about.bio_2, about.bio_3].filter(Boolean).map((bio, i) => (
-                <p key={i} className="text-slate-300 leading-relaxed">{bio}</p>
+                <p key={i} className="text-[var(--text-secondary)] leading-relaxed text-base">{bio}</p>
               ))}
             </div>
 
-            {/* Highlights */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
-              {highlights.map(({ icon: Icon, title, desc }) => (
-                <motion.div
-                  key={title}
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  className="glass-card p-4 rounded-xl text-center cursor-default backdrop-blur-none"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center mx-auto mb-2">
-                    <Icon className="w-5 h-5 text-primary-500" />
-                  </div>
-                  <div className="text-sm font-semibold text-slate-200">{title}</div>
-                  <div className="text-xs text-slate-300 mt-0.5">{desc}</div>
-                </motion.div>
-              ))}
+            {/* 3 Engineering Differentiators */}
+            <div className="grid sm:grid-cols-3 gap-4">
+              {differentiators.map((item, idx) => {
+                const Icon = diffIconMap[(item.icon || 'code').toLowerCase()] || Code
+                return (
+                  <motion.div
+                    key={`${item.title}-${idx}`}
+                    whileHover={{ y: -3 }}
+                    className="glass-card p-5 rounded-2xl cursor-default backdrop-blur-none"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/20 flex items-center justify-center mb-3">
+                      <Icon className="w-5 h-5 text-[var(--primary)]" />
+                    </div>
+                    <div className="text-sm font-bold text-[var(--text-primary)] mb-1">{item.title}</div>
+                    <div className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.desc}</div>
+                  </motion.div>
+                )
+              })}
             </div>
 
-            {/* Stats */}
+            {/* Stats Bento */}
             <div className="glass-card p-6 rounded-2xl backdrop-blur-none">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-2 md:gap-4 divide-x-0 md:divide-x divide-white/10">
-                <CounterStat end={about.projects_count || 7} label="Projects" suffix="+" />
-                <CounterStat end={about.clients_count || 5} label="Clients" suffix="+" />
-                <CounterStat end={about.years_experience || 1} label="Years" suffix="+" />
-                <CounterStat end={about.satisfaction_rate || 99} label="Satisfaction" suffix="%" />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+                {stats.map((st, idx) => (
+                  <div key={`${st.label}-${idx}`}>
+                    <div className="font-display text-3xl sm:text-4xl font-black gradient-text">
+                      {st.value}{st.suffix || ''}
+                    </div>
+                    <div className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium mt-1">{st.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Achievements & Languages */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="glass-card p-5 rounded-2xl backdrop-blur-none">
+                <div className="flex items-center gap-2 mb-3">
+                  <Award className="w-4 h-4 text-[var(--primary)]" />
+                  <h4 className="font-display font-bold text-sm text-[var(--text-primary)] uppercase tracking-wider">Achievements</h4>
+                </div>
+                <ul className="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)]">
+                  {achievements.map((ach, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] mt-1.5 flex-shrink-0" />
+                      <span>{ach}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="glass-card p-5 rounded-2xl backdrop-blur-none flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Languages className="w-4 h-4 text-[var(--primary)]" />
+                    <h4 className="font-display font-bold text-sm text-[var(--text-primary)] uppercase tracking-wider">Languages</h4>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {languages.map((lang) => (
+                      <span key={lang} className="px-3 py-1.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)]">
+                        {lang}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-4">
+                  Multilingual communication across engineering teams &amp; clients
+                </p>
               </div>
             </div>
           </motion.div>

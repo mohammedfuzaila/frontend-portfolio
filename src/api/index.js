@@ -1,6 +1,14 @@
 import axios from 'axios'
 
-const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000/api' : 'https://backend-fuzailportfolio.onrender.com/api')
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV || isLocalHost
+    ? `http://${isLocalHost ? window.location.hostname : 'localhost'}:8000/api`
+    : 'https://backend-fuzailportfolio.onrender.com/api')
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -28,17 +36,16 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Auto-retry for 50x / Network errors (Backend starting up)
+// Auto-retry for 50x / Network errors (Render backend starting up)
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config
-    
-    // If it's a 50x error or Network Error, and we haven't retried 3 times yet
-    if ((!error.response || error.response.status >= 500) && (!original._retryCount || original._retryCount < 3)) {
+
+    // Skip multi-second cold-start retries when talking to a local dev server
+    if (!isLocalHost && (!error.response || error.response.status >= 500) && (!original._retryCount || original._retryCount < 3)) {
       original._retryCount = (original._retryCount || 0) + 1
-      // Wait 3 seconds before retrying
-      await new Promise(resolve => setTimeout(resolve, 3000))
+      await new Promise((resolve) => setTimeout(resolve, 3000))
       return api(original)
     }
 
@@ -64,6 +71,7 @@ api.interceptors.response.use(
 )
 
 // ─── Public API ────────────────────────────────────────────────────
+export const fetchPortfolio = () => api.get('/portfolio/')
 export const fetchHero = () => api.get('/hero/')
 export const fetchAbout = () => api.get('/about/')
 export const fetchSkills = (params) => api.get('/skills/', { params })
@@ -73,16 +81,19 @@ export const fetchExperience = (params) => api.get('/experience/', { params })
 export const fetchCertificates = () => api.get('/certificates/')
 export const fetchTestimonials = () => api.get('/testimonials/')
 export const fetchBlogs = (params) => api.get('/blogs/', { params })
-export const fetchBlog = (id) => api.get(`/blogs/${id}/`)
 export const fetchSocialLinks = () => api.get('/social-links/')
 export const fetchSeo = () => api.get('/seo/')
 export const fetchSettings = () => api.get('/settings/')
 export const fetchServices = () => api.get('/services/')
 export const sendContact = (data) => api.post('/contact/', data)
-export const trackVisit = () => api.post('/visit/')
+export const trackVisit = (data = {}) => api.post('/visit/', data)
+export const trackEvent = (event_type, label = '', target_id = null) =>
+  api.post('/track/', { event_type, label, target_id }).catch(() => {})
 
 // ─── Admin API ─────────────────────────────────────────────────────
 export const adminLogin = (credentials) => api.post('/auth/login/', credentials)
+export const adminLogout = (refresh) => api.post('/auth/logout/', { refresh })
+export const changePassword = (data) => api.post('/auth/change-password/', data)
 export const fetchDashboardStats = () => api.get('/admin/stats/')
 export const fetchAllMessages = () => api.get('/contact/')
 export const markMessageRead = (id) => api.patch(`/admin/messages/${id}/read/`)
@@ -127,7 +138,6 @@ export const updateSiteSettings = (data) => api.patch('/settings/', data)
 // Social Links CRUD
 export const createSocialLink = (data) => api.post('/social-links/', data)
 export const updateSocialLink = (id, data) => api.patch(`/social-links/${id}/`, data)
-export const deleteSocialLink = (id) => api.delete(`/social-links/${id}/`)
 
 // Services CRUD
 export const createService = (data) => api.post('/services/', data)

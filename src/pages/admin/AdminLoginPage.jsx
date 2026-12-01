@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { Code2, Eye, EyeOff, Lock, User } from 'lucide-react'
+import { Eye, EyeOff, Lock, User } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 export default function AdminLoginPage() {
@@ -18,7 +18,7 @@ export default function AdminLoginPage() {
       await login(form.username, form.password)
       toast.success('Welcome back, Admin!')
       navigate('/admin/dashboard')
-    } catch (err) {
+    } catch {
       toast.error('Invalid credentials. Please try again.')
     } finally {
       setLoading(false)
@@ -99,12 +99,6 @@ export default function AdminLoginPage() {
               ) : 'Sign In to Dashboard'}
             </button>
           </form>
-
-          <div className="mt-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
-            <p className="text-xs text-slate-500 text-center">
-              Default: <span className="text-slate-300 font-mono">admin</span> / <span className="text-slate-300 font-mono">admin@fuzail2025</span>
-            </p>
-          </div>
         </div>
 
         <p className="text-center text-slate-600 text-sm mt-6">

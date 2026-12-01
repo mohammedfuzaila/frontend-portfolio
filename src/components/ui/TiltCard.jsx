@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react'
 import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion';
 
 export default function TiltCard({ children, className = '' }) {

@@ -5,9 +5,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Fira Code"', '"JetBrains Mono"', 'Consolas', 'monospace'],
-        display: ['"Fira Code"', '"JetBrains Mono"', 'Consolas', 'monospace'],
-        mono: ['"Fira Code"', '"JetBrains Mono"', 'Consolas', 'monospace'],
+        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Outfit"', '"Inter"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Fira Code"', 'Consolas', 'monospace'],
       },
       colors: {
         primary: {
