@@ -25,19 +25,19 @@ function CertLightbox({ cert, onClose }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.85, y: 40 }}
           transition={{ type: 'spring', damping: 22, stiffness: 260 }}
-          className="relative bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-w-lg w-full"
+          className="relative bg-[var(--bg-secondary)] border border-[var(--border)] rounded-3xl shadow-2xl overflow-hidden max-w-lg w-full"
           onClick={(e) => e.stopPropagation()}
         >
           <button
             type="button"
             onClick={onClose}
             aria-label="Close certificate preview"
-            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all"
+            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-xl bg-[var(--bg-primary)]/90 border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)]/50 transition-all"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="w-full bg-slate-800 flex items-center justify-center" style={{ minHeight: '220px' }}>
+          <div className="w-full bg-[var(--bg-primary)] flex items-center justify-center" style={{ minHeight: '220px' }}>
             {cert.image_url ? (
               <img
                 src={cert.image_url}
@@ -45,15 +45,15 @@ function CertLightbox({ cert, onClose }) {
                 className="w-full object-contain max-h-72"
               />
             ) : (
-              <Award className="w-20 h-20 text-primary-400 opacity-50" />
+              <Award className="w-20 h-20 text-[var(--primary)] opacity-60" />
             )}
           </div>
 
           <div className="p-6 space-y-3">
-            <h3 className="font-bold text-white text-lg leading-snug">{cert.title}</h3>
+            <h3 className="font-bold text-[var(--text-primary)] text-lg leading-snug">{cert.title}</h3>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-400">{cert.issuer}</span>
-              {cert.date && <span className="text-slate-500">{cert.date}</span>}
+              <span className="text-[var(--text-secondary)]">{cert.issuer}</span>
+              {cert.date && <span className="text-[var(--text-muted)]">{cert.date}</span>}
             </div>
 
             {cert.verify_url && (
@@ -61,7 +61,7 @@ function CertLightbox({ cert, onClose }) {
                 href={cert.verify_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-primary-600 to-accent-600 text-white font-semibold text-sm hover:opacity-90 transition-opacity"
+                className="btn-primary mt-2 flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold"
               >
                 <ExternalLink className="w-4 h-4" />
                 Verify Certificate

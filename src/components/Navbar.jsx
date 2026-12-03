@@ -231,8 +231,19 @@ export default function Navbar({ settings, hero, projects }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ delay: navLinks.length * 0.04, duration: 0.35 }}
-                className="mt-4 pt-6 border-t border-[var(--border)]"
+                className="mt-4 pt-6 border-t border-[var(--border)] space-y-3"
               >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setCmdOpen(true)
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-full border border-[var(--border)] bg-[var(--bg-secondary)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--primary)]/40 transition-colors"
+                >
+                  <Command className="w-4 h-4 text-[var(--primary)]" />
+                  <span>Quick Search</span>
+                </button>
                 <button
                   onClick={() => handleNav('#contact')}
                   className="w-full bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-85 text-lg font-bold py-4 rounded-full transition-opacity"

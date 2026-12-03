@@ -2,6 +2,7 @@ import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { createBlog, updateBlog } from '../../../api'
 import AdminModal from './AdminModal'
+import AdminImageField from './AdminImageField'
 import toast from 'react-hot-toast'
 
 const slugify = (text) => {
@@ -28,6 +29,7 @@ function BlogForm({ blog, onClose, onSuccess }) {
     is_published: !!blog?.is_published,
   })
   const [coverFile, setCoverFile] = useState(null)
+  const [clearCover, setClearCover] = useState(false)
   const [loading, setLoading] = useState(false)
   const [previewMode, setPreviewMode] = useState(false)
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(Boolean(blog))
@@ -69,6 +71,8 @@ function BlogForm({ blog, onClose, onSuccess }) {
 
     if (coverFile) {
       data.append('cover_image', coverFile)
+    } else if (clearCover) {
+      data.append('cover_image', '')
     }
 
     try {
@@ -186,20 +190,14 @@ function BlogForm({ blog, onClose, onSuccess }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-        <div>
-          <label className="block text-sm font-medium text-slate-400 mb-1 font-semibold">Cover Image</label>
-          {blog?.cover_image_url && !coverFile && (
-            <div className="mb-2 text-xs text-slate-400">
-              Current: <a href={blog.cover_image_url} target="_blank" rel="noreferrer" className="text-primary-400 underline">View current</a>
-            </div>
-          )}
-          <input
-            type="file"
-            accept="image/*"
-            className="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer"
-            onChange={(e) => setCoverFile(e.target.files[0])}
-          />
-        </div>
+        <AdminImageField
+          label="Cover Image"
+          currentUrl={blog?.cover_image_url}
+          selectedFile={coverFile}
+          cleared={clearCover}
+          onClearToggle={setClearCover}
+          onFileChange={setCoverFile}
+        />
         <div>
           <label className="block text-sm font-medium text-slate-400 mb-1">Tags (comma separated)</label>
           <input

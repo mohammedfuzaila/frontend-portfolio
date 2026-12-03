@@ -1,14 +1,19 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export default function CustomCursor() {
   const dotRef = useRef(null)
   const ringRef = useRef(null)
   const pos = useRef({ x: 0, y: 0 })
   const ring = useRef({ x: 0, y: 0 })
+  const [enabled] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 
   useEffect(() => {
-    const isMobile = window.matchMedia('(pointer: coarse)').matches
-    if (isMobile) return
+    if (!enabled) return
 
     document.body.style.cursor = 'none'
 
@@ -61,7 +66,9 @@ export default function CustomCursor() {
       document.removeEventListener('mouseout', onMouseOut)
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [enabled])
+
+  if (!enabled) return null
 
   return (
     <>

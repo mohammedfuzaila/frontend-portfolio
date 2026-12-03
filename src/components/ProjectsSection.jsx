@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ExternalLink, X, Filter, ArrowUpRight, Smartphone, CheckCircle2 } from 'lucide-react'
+import { ExternalLink, X, Filter, ArrowUpRight, Smartphone, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { FaGithub as Github } from 'react-icons/fa'
 import { fetchProjects, trackEvent } from '../api'
 import TiltCard from './ui/TiltCard'
@@ -254,13 +254,33 @@ function ProjectCard({ project, index, onClick, isSpotlight = false }) {
   )
 }
 
-function ProjectModal({ project, onClose, showDetailLink }) {
+function ProjectModal({ project, onClose, showDetailLink, onPrev, onNext, currentIndex = 0, totalCount = 1 }) {
+  const scrollBodyRef = useRef(null)
+
   useEffect(() => {
     if (!project) return
-    const handler = (e) => { if (e.key === 'Escape') onClose() }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handler = (e) => {
+      if (e.key === 'Escape') onClose()
+      else if (e.key === 'ArrowLeft' && totalCount > 1) {
+        e.preventDefault()
+        onPrev?.()
+      } else if (e.key === 'ArrowRight' && totalCount > 1) {
+        e.preventDefault()
+        onNext?.()
+      }
+    }
     window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [project, onClose])
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handler)
+    }
+  }, [project, onClose, onPrev, onNext, totalCount])
+
+  useEffect(() => {
+    scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'auto' })
+  }, [project?.id])
 
   if (!project) return null
   const highlights = Array.isArray(project.highlights) ? project.highlights : []
@@ -272,6 +292,9 @@ function ProjectModal({ project, onClose, showDetailLink }) {
       exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/65 backdrop-blur-sm"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={project.title}
     >
       <motion.div
         initial={{ y: '100%', opacity: 0, scale: 0.96 }}
@@ -281,18 +304,44 @@ function ProjectModal({ project, onClose, showDetailLink }) {
         className="bg-[var(--bg-secondary)] border border-[var(--border)] w-full sm:max-w-3xl rounded-t-[2rem] sm:rounded-[2rem] overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col relative"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
+          {totalCount > 1 && (
+            <div className="flex items-center gap-1 rounded-full bg-[var(--bg-primary)]/85 backdrop-blur-md border border-[var(--border)] p-1 shadow-md">
+              <button
+                type="button"
+                onClick={onPrev}
+                aria-label="Previous project"
+                title="Previous project (←)"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="px-2 text-[11px] font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+                {currentIndex + 1} / {totalCount}
+              </span>
+              <button
+                type="button"
+                onClick={onNext}
+                aria-label="Next project"
+                title="Next project (→)"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close project modal"
-            className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-[var(--primary)] transition-all duration-300"
+            title="Close (Esc)"
+            className="w-10 h-10 rounded-full bg-[var(--bg-primary)]/85 backdrop-blur-md border border-[var(--border)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-all duration-300 shadow-md"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="overflow-y-auto flex-1 hide-scrollbar">
+        <div ref={scrollBodyRef} className="overflow-y-auto flex-1 hide-scrollbar">
           <div className="h-52 sm:h-64 overflow-hidden bg-slate-950 relative flex-shrink-0">
             {project.image_url ? (
               <img src={project.image_url} alt={project.title} className="w-full h-full object-cover" />
@@ -412,6 +461,18 @@ export default function ProjectsSection({ backendOnline, loaded, initialProjects
     ? projects
     : projects.filter((p) => p.category === activeCategory)
 
+  const selectedIndex = selectedProject
+    ? filtered.findIndex((p) => p.id === selectedProject.id)
+    : -1
+
+  const cycleProject = (delta) => {
+    if (filtered.length <= 1 || selectedIndex < 0) return
+    const nextIdx = (selectedIndex + delta + filtered.length) % filtered.length
+    const nextProj = filtered[nextIdx]
+    trackEvent('project_open', nextProj.title, nextProj.id)
+    setSelectedProject(nextProj)
+  }
+
   return (
     <section id="projects" className="section bg-transparent relative overflow-hidden">
       <div className="section-container">
@@ -478,6 +539,10 @@ export default function ProjectsSection({ backendOnline, loaded, initialProjects
             project={selectedProject}
             onClose={() => setSelectedProject(null)}
             showDetailLink={backendOnline}
+            currentIndex={Math.max(selectedIndex, 0)}
+            totalCount={filtered.length}
+            onPrev={() => cycleProject(-1)}
+            onNext={() => cycleProject(1)}
           />
         )}
       </AnimatePresence>

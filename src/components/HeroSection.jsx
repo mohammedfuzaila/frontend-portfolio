@@ -1,7 +1,10 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { lazy, Suspense, useEffect, useState, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Download, ArrowRight, Mail, Play, Pause, Link as LinkIcon, Smartphone, Volume2, VolumeX, Loader2, MapPin } from 'lucide-react'
+import { Download, ArrowRight, Eye, Mail, Play, Pause, Link as LinkIcon, Smartphone, Volume2, VolumeX, Loader2, MapPin } from 'lucide-react'
 import { fetchHero, fetchSocialLinks, trackEvent } from '../api'
+
+const ResumeModal = lazy(() => import('./ui/ResumeModal'))
 
 const GithubIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -47,9 +50,9 @@ function VideoPlaceholder() {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-[var(--bg-secondary)]/80 gap-5 select-none">
       <div className="relative flex items-center justify-center w-20 h-20">
-        <div className="absolute inset-0 rounded-full border-2 border-[var(--primary)]/20 animate-ping" style={{ animationDuration: '2s' }} />
+        <div className="absolute inset-0 rounded-full border-2 border-[var(--primary)]/20 animate-ping motion-reduce:animate-none" style={{ animationDuration: '2s' }} />
         <div className="w-12 h-12 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/30 flex items-center justify-center backdrop-blur-sm">
-          <Loader2 className="w-5 h-5 text-[var(--primary)] animate-spin" />
+          <Loader2 className="w-5 h-5 text-[var(--primary)] animate-spin motion-reduce:animate-none" />
         </div>
       </div>
       <div className="text-center space-y-1 px-6">
@@ -82,7 +85,12 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
 
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(true)
-  const [videoReady, setVideoReady] = useState(false)
+  const isMutedRef = useRef(true)
+  const autoPlayedSrcRef = useRef(null)
+  const userPausedRef = useRef(false)
+  const needsInteractionUnmuteRef = useRef(false)
+  const probingAutoPlayRef = useRef(false)
+  const [showResumePreview, setShowResumePreview] = useState(false)
 
   useEffect(() => {
     if (loaded !== undefined) return
@@ -107,53 +115,120 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
     return () => clearInterval(id)
   }, [currentRoles.length])
 
+  const resumeUrl = heroData?.resume_file_url || '/resume.pdf'
+
   const videoSrc = heroLoaded ? (heroData?.video_file_url || '/intro.mp4') : null
 
   useEffect(() => {
-    const vid = videoRef.current
-    if (!vid) return
-
-    const onPlay = () => setIsPlaying(true)
-    const onPause = () => setIsPlaying(false)
-    const onEnded = () => setIsPlaying(false)
-    const onCanPlay = () => setVideoReady(true)
-    const onVolumeChange = () => setIsMuted(vid.muted)
-
-    vid.addEventListener('play', onPlay)
-    vid.addEventListener('pause', onPause)
-    vid.addEventListener('ended', onEnded)
-    vid.addEventListener('canplay', onCanPlay)
-    vid.addEventListener('volumechange', onVolumeChange)
-
-    return () => {
-      vid.removeEventListener('play', onPlay)
-      vid.removeEventListener('pause', onPause)
-      vid.removeEventListener('ended', onEnded)
-      vid.removeEventListener('canplay', onCanPlay)
-      vid.removeEventListener('volumechange', onVolumeChange)
+    const unlockSoundOnFirstInteraction = (e) => {
+      if (!needsInteractionUnmuteRef.current) return
+      if (e.target instanceof Element && e.target.closest('[data-video-control]')) return
+      const vid = videoRef.current
+      if (!vid || vid.ended || vid.paused) return
+      needsInteractionUnmuteRef.current = false
+      vid.muted = false
+      isMutedRef.current = false
+      setIsMuted(false)
     }
-  }, [videoSrc])
 
-  useEffect(() => {
-    if (!videoReady || !videoRef.current) return
-    const vid = videoRef.current
-    vid.muted = true
-    vid.play().catch(() => {})
-  }, [videoReady])
+    window.addEventListener('pointerdown', unlockSoundOnFirstInteraction, { capture: true })
+    window.addEventListener('keydown', unlockSoundOnFirstInteraction, { capture: true })
+    return () => {
+      window.removeEventListener('pointerdown', unlockSoundOnFirstInteraction, { capture: true })
+      window.removeEventListener('keydown', unlockSoundOnFirstInteraction, { capture: true })
+    }
+  }, [])
+
+  const attemptAutoPlay = useCallback(
+    (vid) => {
+      if (!vid || !videoSrc || userPausedRef.current) return
+      if (autoPlayedSrcRef.current === videoSrc) return
+      autoPlayedSrcRef.current = videoSrc
+
+      probingAutoPlayRef.current = true
+      vid.muted = false
+      const playPromise = vid.play()
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            probingAutoPlayRef.current = false
+            if (videoRef.current !== vid || userPausedRef.current) return
+            needsInteractionUnmuteRef.current = false
+            isMutedRef.current = false
+            setIsMuted(false)
+            setIsPlaying(true)
+          })
+          .catch(() => {
+            vid.muted = true
+            probingAutoPlayRef.current = false
+            if (videoRef.current !== vid || userPausedRef.current) return
+            isMutedRef.current = true
+            needsInteractionUnmuteRef.current = true
+            setIsMuted(true)
+            vid.play()
+              .then(() => {
+                if (videoRef.current === vid) setIsPlaying(true)
+              })
+              .catch(() => {
+                if (videoRef.current === vid) setIsPlaying(false)
+              })
+          })
+      } else {
+        probingAutoPlayRef.current = false
+      }
+    },
+    [videoSrc]
+  )
+
+  const handleVideoRef = useCallback(
+    (node) => {
+      videoRef.current = node
+      if (!node) return
+      node.muted = isMutedRef.current
+      if (node.readyState >= 2) {
+        attemptAutoPlay(node)
+      }
+    },
+    [attemptAutoPlay]
+  )
+
+  const handleCanPlay = useCallback(
+    (e) => {
+      attemptAutoPlay(e.currentTarget)
+    },
+    [attemptAutoPlay]
+  )
 
   const togglePlay = useCallback(() => {
     const vid = videoRef.current
     if (!vid) return
-    if (vid.paused || vid.ended) vid.play().catch(() => {})
-    else vid.pause()
+    if (vid.paused || vid.ended) {
+      if (vid.ended) vid.currentTime = 0
+      userPausedRef.current = false
+      setIsPlaying(true)
+      vid.play().catch(() => setIsPlaying(false))
+    } else {
+      userPausedRef.current = true
+      needsInteractionUnmuteRef.current = false
+      vid.pause()
+      setIsPlaying(false)
+    }
   }, [])
 
   const toggleMute = useCallback((e) => {
     e.stopPropagation()
     const vid = videoRef.current
     if (!vid) return
-    vid.muted = !vid.muted
-    if (!vid.muted && vid.paused) vid.play().catch(() => {})
+    needsInteractionUnmuteRef.current = false
+    const nextMuted = !vid.muted
+    vid.muted = nextMuted
+    isMutedRef.current = nextMuted
+    setIsMuted(nextMuted)
+    if (!nextMuted && (vid.paused || vid.ended)) {
+      if (vid.ended) vid.currentTime = 0
+      userPausedRef.current = false
+      vid.play().then(() => setIsPlaying(true)).catch(() => {})
+    }
   }, [])
 
   const handlePlayButtonClick = useCallback((e) => {
@@ -239,9 +314,9 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
               </motion.p>
             </div>
 
-            <motion.div variants={fadeUpVariant} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto pt-1">
+            <motion.div variants={fadeUpVariant} className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
               <motion.a
-                href={heroData?.resume_file_url || '/resume.pdf'}
+                href={resumeUrl}
                 download="Anaikar_Mohammed_Fuzail_Resume.pdf"
                 target="_blank"
                 rel="noreferrer"
@@ -251,6 +326,17 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
                 <Download className="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
                 <span>{heroData?.cta_secondary_text || 'Download Resume'}</span>
               </motion.a>
+              <button
+                type="button"
+                onClick={() => {
+                  trackEvent('resume_preview', 'hero_cta')
+                  setShowResumePreview(true)
+                }}
+                className="btn-ghost w-full sm:w-auto border border-[var(--border)] hover:border-[var(--primary)]/40 group"
+              >
+                <Eye className="w-4 h-4 text-[var(--primary)] group-hover:scale-110 transition-transform" />
+                <span>Preview CV</span>
+              </button>
               <motion.a href="#projects" className="btn-secondary w-full sm:w-auto group">
                 <span>{heroData?.cta_primary_text || 'Explore Projects'}</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform text-[var(--primary)]" />
@@ -296,13 +382,27 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
                 ) : (
                   <motion.div key="video" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0">
                     <video
-                      ref={videoRef}
+                      ref={handleVideoRef}
                       key={videoSrc}
                       src={videoSrc}
                       poster={heroData?.profile_image_url || undefined}
-                      muted
+                      muted={isMuted}
                       playsInline
                       preload="auto"
+                      onCanPlay={handleCanPlay}
+                      onPlay={() => setIsPlaying(true)}
+                      onPause={() => setIsPlaying(false)}
+                      onEnded={() => {
+                        needsInteractionUnmuteRef.current = false
+                        userPausedRef.current = true
+                        setIsPlaying(false)
+                      }}
+                      onVolumeChange={(e) => {
+                        if (probingAutoPlayRef.current) return
+                        const muted = e.currentTarget.muted
+                        isMutedRef.current = muted
+                        setIsMuted(muted)
+                      }}
                       className="w-full h-full object-cover"
                       style={{ pointerEvents: 'none', transform: 'translateZ(0)' }}
                     />
@@ -313,14 +413,14 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
               <div className="absolute inset-0 shadow-[inset_0_0_50px_rgba(0,0,0,0.65)] pointer-events-none z-10" />
 
               {videoSrc && isMuted && (
-                <div className="absolute top-4 left-4 z-20 pointer-events-none hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white/90">
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 pointer-events-none inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] font-mono !text-white/95">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
                   <span>Intro Video · Tap sound</span>
                 </div>
               )}
 
               {videoSrc && (
-                <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2.5">
+                <div data-video-control="true" className="absolute bottom-4 right-4 z-30 flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={toggleMute}
@@ -372,6 +472,22 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
           ))}
         </motion.div>
       </div>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {showResumePreview && (
+              <Suspense fallback={null}>
+                <ResumeModal
+                  onClose={() => setShowResumePreview(false)}
+                  resumeUrl={resumeUrl}
+                  heroData={heroData}
+                />
+              </Suspense>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </section>
   )
 }

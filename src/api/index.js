@@ -141,6 +141,7 @@ export const updateSiteSettings = (data) => api.patch('/settings/', data)
 // Social Links CRUD
 export const createSocialLink = (data) => api.post('/social-links/', data)
 export const updateSocialLink = (id, data) => api.patch(`/social-links/${id}/`, data)
+export const deleteSocialLink = (id) => api.delete(`/social-links/${id}/`)
 
 // Services CRUD
 export const createService = (data) => api.post('/services/', data)

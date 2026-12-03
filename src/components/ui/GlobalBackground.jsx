@@ -110,8 +110,13 @@ export default function GlobalBackground() {
   const mouseY = useSpring(mouseYRaw, { stiffness: 50, damping: 20 })
 
   useEffect(() => {
-    // Only track mouse movement on desktop to prevent heavy GPU usage on mobile
-    if (window.innerWidth < 768) return;
+    // Only track mouse movement on desktop when reduced motion is not preferred
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (window.innerWidth < 768 || reducedMotion) {
+      mouseXRaw.set(window.innerWidth / 2)
+      mouseYRaw.set(window.innerHeight / 2)
+      return
+    }
 
     const handleMouseMove = (e) => {
       mouseXRaw.set(e.clientX)

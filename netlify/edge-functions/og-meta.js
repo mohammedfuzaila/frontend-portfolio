@@ -71,6 +71,7 @@ export default async function handler(request, context) {
   let html = await response.text()
   const safeTitle = escapeHtml(meta.title)
   const safeDesc = escapeHtml(meta.description)
+  const safeUrl = escapeHtml(url.href)
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
   html = html.replace(
@@ -86,6 +87,14 @@ export default async function handler(request, context) {
     `<meta property="og:description" content="${safeDesc}" />`
   )
   html = html.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:url" content="${safeUrl}" />`
+  )
+  html = html.replace(
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+    `<link rel="canonical" href="${safeUrl}" />`
+  )
+  html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="twitter:title" content="${safeTitle}" />`
   )
@@ -96,7 +105,22 @@ export default async function handler(request, context) {
 
   if (meta.image) {
     const safeImg = escapeHtml(meta.image)
-    html = html.replace('</head>', `  <meta property="og:image" content="${safeImg}" />\n  </head>`)
+    if (/<meta\s+property="og:image"/i.test(html)) {
+      html = html.replace(
+        /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:image" content="${safeImg}" />`
+      )
+    } else {
+      html = html.replace('</head>', `  <meta property="og:image" content="${safeImg}" />\n  </head>`)
+    }
+    if (/<meta\s+name="twitter:image"/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:image" content="${safeImg}" />`
+      )
+    } else {
+      html = html.replace('</head>', `  <meta name="twitter:image" content="${safeImg}" />\n  </head>`)
+    }
   }
 
   return new Response(html, {

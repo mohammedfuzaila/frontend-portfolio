@@ -151,7 +151,9 @@ export default function Footer({ settings: settingsProp, initialSocials }) {
             </a>
           </p>
           <div className="flex items-center gap-4">
-            <span className="text-slate-600 text-xs">React · Django · Tailwind CSS</span>
+            <span className="text-slate-600 text-xs">
+              {settings?.footer_tech_stack || 'React · FastAPI · Tailwind CSS'}
+            </span>
             <motion.button
               type="button"
               aria-label="Scroll to top"

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { createProject, updateProject } from '../../../api'
 import AdminModal from './AdminModal'
+import AdminImageField from './AdminImageField'
 import toast from 'react-hot-toast'
 
 function ProjectForm({ project, onClose, onSuccess }) {
@@ -21,6 +22,7 @@ function ProjectForm({ project, onClose, onSuccess }) {
     is_active: project ? project.is_active !== false : true,
   })
   const [imageFile, setImageFile] = useState(null)
+  const [clearImage, setClearImage] = useState(false)
   const [loading, setLoading] = useState(false)
   const [previewDesc, setPreviewDesc] = useState(false)
 
@@ -56,6 +58,8 @@ function ProjectForm({ project, onClose, onSuccess }) {
 
     if (imageFile) {
       data.append('image', imageFile)
+    } else if (clearImage) {
+      data.append('image', '')
     }
 
     try {
@@ -214,20 +218,14 @@ function ProjectForm({ project, onClose, onSuccess }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-        <div>
-          <label className="block text-sm font-medium text-slate-400 mb-1">Project Image</label>
-          {project?.image_url && !imageFile && (
-            <div className="mb-2 text-xs text-slate-400">
-              Current Image: <a href={project.image_url} target="_blank" rel="noreferrer" className="text-primary-400 underline">View current</a>
-            </div>
-          )}
-          <input
-            type="file"
-            accept="image/*"
-            className="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer"
-            onChange={(e) => setImageFile(e.target.files[0])}
-          />
-        </div>
+        <AdminImageField
+          label="Project Image"
+          currentUrl={project?.image_url}
+          selectedFile={imageFile}
+          cleared={clearImage}
+          onClearToggle={setClearImage}
+          onFileChange={setImageFile}
+        />
         <div>
           <label className="block text-sm font-medium text-slate-400 mb-1">Order</label>
           <input

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -79,39 +80,57 @@ function AppRoutes() {
         upsertMeta('property', 'og:title', data.meta_title)
         upsertMeta('property', 'og:description', data.meta_description)
         upsertMeta('property', 'og:image', data.og_image_url)
+        upsertMeta('name', 'twitter:image', data.og_image_url)
       })
       .catch(() => {})
   }, [isAdminRoute])
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--bg-secondary)] focus:text-[var(--text-primary)] focus:border focus:border-[var(--primary)] focus:shadow-lg focus:outline-none text-sm font-semibold"
+      >
+        Skip to main content
+      </a>
       {!isAdminRoute && <GlobalBackground />}
       {!isAdminRoute && <CustomCursor />}
       <Toaster
         position="top-right"
         toastOptions={{
-          style: {
-            background: 'rgba(255,255,255,0.95)',
-            backdropFilter: 'blur(12px)',
-            border: '1px solid rgba(108,99,255,0.15)',
-            color: '#0F0E17',
-            borderRadius: '12px',
-            fontFamily: 'Inter, sans-serif',
-          },
+          style: isAdminRoute
+            ? {
+                background: 'rgba(15, 23, 42, 0.96)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                color: '#F8FAFC',
+                borderRadius: '12px',
+                fontFamily: 'Inter, sans-serif',
+              }
+            : {
+                background: 'var(--bg-secondary)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid var(--border)',
+                color: 'var(--text-primary)',
+                borderRadius: '12px',
+                fontFamily: 'Inter, sans-serif',
+              },
         }}
       />
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/blog" element={<BlogPage />} />
-          <Route path="/blog/:slug" element={<BlogPostPage />} />
-          <Route path="/projects/:id" element={<ProjectPage />} />
-          <Route path="/admin" element={<AdminLoginPage />} />
-          <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
-    </>
+      <div id="main-content" tabIndex={-1} className="outline-none">
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/projects/:id" element={<ProjectPage />} />
+            <Route path="/admin" element={<AdminLoginPage />} />
+            <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </div>
+    </MotionConfig>
   )
 }
 
