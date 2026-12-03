@@ -94,7 +94,7 @@ export default function AboutSection({ backendOnline, loaded, initialAbout, init
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="tech-badge mb-4 inline-block">About Me</span>
+          <span className="section-eyebrow">01 // About Me</span>
           <h2 className="section-title">Engineering Craft &amp; <span className="gradient-text">Execution</span></h2>
           <p className="section-subtitle mx-auto text-center">
             From backend APIs and React frontends to AI-automated QA and Scrum leadership
@@ -172,7 +172,7 @@ export default function AboutSection({ backendOnline, loaded, initialAbout, init
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-span-7 space-y-6"
           >
-            <div className="space-y-4">
+            <div className="space-y-4 max-w-[62ch]">
               {[about.bio_1, about.bio_2, about.bio_3].filter(Boolean).map((bio, i) => (
                 <p key={i} className="text-[var(--text-secondary)] leading-relaxed text-base">{bio}</p>
               ))}
@@ -203,7 +203,7 @@ export default function AboutSection({ backendOnline, loaded, initialAbout, init
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
                 {stats.map((st, idx) => (
                   <div key={`${st.label}-${idx}`}>
-                    <div className="font-display text-3xl sm:text-4xl font-black gradient-text">
+                    <div className="font-display text-3xl sm:text-4xl font-black gradient-text tabular-nums">
                       {st.value}{st.suffix || ''}
                     </div>
                     <div className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium mt-1">{st.label}</div>

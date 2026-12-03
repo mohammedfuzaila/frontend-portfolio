@@ -45,7 +45,7 @@ export default function BlogSection({ backendOnline, loaded, initialBlogs }) {
           className="flex items-end justify-between mb-12"
         >
           <div>
-            <span className="tech-badge mb-4 inline-block">Blog</span>
+            <span className="section-eyebrow">09 // Blog</span>
             <h2 className="section-title">
               Latest <span className="gradient-text">Insights</span>
             </h2>

@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sun, Moon } from 'lucide-react'
+import { motion, AnimatePresence, useScroll } from 'framer-motion'
+import { Menu, X, Sun, Moon, Command } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
+import CommandMenu from './ui/CommandMenu'
 
 const ALL_NAV_LINKS = [
   { label: 'Home', href: '#home', settingKey: 'show_hero' },
@@ -37,15 +38,28 @@ function ThemeToggleButton() {
   )
 }
 
-export default function Navbar({ settings }) {
+export default function Navbar({ settings, hero, projects }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cmdOpen, setCmdOpen] = useState(false)
   const [active, setActive] = useState('home')
+  const { scrollYProgress } = useScroll()
 
   const navLinks = useMemo(() => {
     if (!settings) return ALL_NAV_LINKS
     return ALL_NAV_LINKS.filter((l) => settings[l.settingKey] !== false)
   }, [settings])
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => {
@@ -82,6 +96,10 @@ export default function Navbar({ settings }) {
         }`}
       >
         <div className={`absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent transition-opacity duration-700 ${scrolled ? 'opacity-40' : 'opacity-0'}`} />
+        <motion.div
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary)] origin-left pointer-events-none"
+          style={{ scaleX: scrollYProgress, opacity: scrolled ? 0.85 : 0 }}
+        />
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex items-center justify-between relative z-10">
           <motion.a
@@ -97,7 +115,7 @@ export default function Navbar({ settings }) {
 
           <div className="hidden lg:flex items-center justify-center flex-1">
             <div className={`flex items-center gap-0.5 px-2 py-1.5 rounded-full transition-all duration-500 ${
-              scrolled ? 'bg-white/5 border border-white/10 shadow-lg' : 'bg-transparent'
+              scrolled ? 'bg-[var(--glass-bg)] border border-[var(--glass-border)] shadow-lg' : 'bg-transparent'
             }`}>
               {navLinks.map((link) => {
                 const id = link.href.slice(1)
@@ -113,7 +131,7 @@ export default function Navbar({ settings }) {
                     {isActive && (
                       <motion.div
                         layoutId="nav-active-bg"
-                        className="absolute inset-0 bg-white/10 rounded-full"
+                        className="absolute inset-0 bg-[var(--primary)]/10 border border-[var(--primary)]/20 rounded-full"
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                       />
                     )}
@@ -131,13 +149,23 @@ export default function Navbar({ settings }) {
             </div>
           </div>
 
-          <div className="hidden lg:flex items-center justify-end gap-4 w-44 relative z-50">
+          <div className="hidden lg:flex items-center justify-end gap-2.5 shrink-0 relative z-50">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Open quick command menu"
+              title="Quick Navigation (Ctrl+K)"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--primary)]/40 transition-colors backdrop-blur-md"
+            >
+              <Command className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <span>K</span>
+            </button>
             <ThemeToggleButton />
             <motion.button
               onClick={() => handleNav('#contact')}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-85 text-sm font-bold px-5 py-2.5 rounded-full transition-opacity"
+              className="bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-85 text-sm font-bold px-5 py-2.5 rounded-full transition-opacity whitespace-nowrap"
             >
               Hire Me
             </motion.button>
@@ -216,6 +244,14 @@ export default function Navbar({ settings }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <CommandMenu
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        settings={settings}
+        hero={hero}
+        projects={projects}
+      />
     </>
   )
 }

@@ -48,18 +48,18 @@ function CapabilityGroupCard({ category, items, index }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.06 }}
-      className="glass-card rounded-3xl p-6 flex flex-col gap-4 backdrop-blur-none"
+      className="glass-card rounded-2xl p-6 flex flex-col gap-4 backdrop-blur-none"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${category.accent} flex items-center justify-center text-white shadow-md`}>
+          <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 flex items-center justify-center text-[var(--primary)]">
             <Icon className="w-5 h-5" />
           </div>
           <div>
             <h3 className="font-display font-bold text-[var(--text-primary)] text-lg leading-tight">
               {category.label}
             </h3>
-            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+            <span className="text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
               {items.length} {items.length === 1 ? 'skill' : 'skills'}
             </span>
           </div>
@@ -77,10 +77,7 @@ function CapabilityGroupCard({ category, items, index }) {
               {isImageUrl ? (
                 <img src={skill.icon} alt={skill.name} className="w-4 h-4 object-contain" loading="lazy" />
               ) : (
-                <span
-                  className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: skill.color || 'var(--primary)' }}
-                />
+                <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-[var(--primary)]" />
               )}
               <span>{skill.name}</span>
             </span>
@@ -135,7 +132,7 @@ export default function SkillsSection({ backendOnline, loaded, initialSkills, in
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <span className="tech-badge mb-4 inline-block">Technical Stack</span>
+          <span className="section-eyebrow">02 // Technical Stack</span>
           <h2 className="section-title">
             Engineering <span className="gradient-text">Capabilities</span>
           </h2>

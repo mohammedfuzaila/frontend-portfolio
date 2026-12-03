@@ -9,15 +9,6 @@ const iconMap = {
   globe: Globe, 'pen-tool': PenTool, 'trending-up': TrendingUp,
 }
 
-const gradients = [
-  'from-primary-400 to-violet-500',
-  'from-blue-400 to-primary-500',
-  'from-emerald-400 to-teal-500',
-  'from-amber-400 to-orange-500',
-  'from-rose-400 to-pink-500',
-  'from-cyan-400 to-accent-500',
-]
-
 const fallbackServices = [
   { id: 1, title: 'Python & Django / FastAPI Backends', description: 'Scalable RESTful APIs with Django REST Framework, FastAPI, Pydantic, SQLAlchemy, and JWT authentication.', icon: 'server', features: ['Django & DRF', 'FastAPI & Pydantic', 'SQLAlchemy / ORM', 'JWT Security'] },
   { id: 2, title: 'React.js & Modern Frontend Systems', description: 'Reusable React Hooks component architectures, responsive layouts, and performance-tuned web interfaces.', icon: 'monitor', features: ['React.js & Hooks', 'Tailwind / Bootstrap', 'REST Integration', '35% Faster Loads'] },
@@ -29,7 +20,6 @@ const fallbackServices = [
 
 function ServiceCard({ service, index }) {
   const Icon = iconMap[service.icon] || Code2
-  const gradient = gradients[index % gradients.length]
 
   return (
     <TiltCard>
@@ -40,8 +30,8 @@ function ServiceCard({ service, index }) {
         transition={{ duration: 0.45, delay: index * 0.06 }}
         className="glass-card p-6 rounded-2xl cursor-default group shadow-card hover:shadow-card-hover transition-all duration-300 h-full flex flex-col"
       >
-        <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center mb-5 shadow-md group-hover:scale-110 transition-transform duration-300`}>
-          <Icon className="w-6 h-6 text-white" />
+        <div className="w-11 h-11 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 flex items-center justify-center mb-5 text-[var(--primary)] group-hover:scale-105 group-hover:border-[var(--primary)]/50 transition-all duration-300">
+          <Icon className="w-5 h-5" />
         </div>
 
         <h3 className="font-display font-bold text-[var(--text-primary)] text-xl mb-3 group-hover:text-[var(--primary)] transition-colors">
@@ -58,7 +48,7 @@ function ServiceCard({ service, index }) {
           ))}
         </ul>
 
-        <div className={`h-1 mt-5 rounded-full bg-gradient-to-r ${gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+        <div className="h-[2px] mt-5 rounded-full bg-gradient-to-r from-[var(--primary)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       </motion.div>
     </TiltCard>
   )
@@ -92,7 +82,7 @@ export default function ServicesSection({ backendOnline, loaded, initialServices
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="tech-badge mb-4 inline-block">What I Bring</span>
+          <span className="section-eyebrow">06 // What I Bring</span>
           <h2 className="section-title">
             Engineering <span className="gradient-text">Deliverables</span>
           </h2>

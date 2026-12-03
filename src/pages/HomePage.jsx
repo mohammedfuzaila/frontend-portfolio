@@ -113,7 +113,7 @@ export default function HomePage() {
           Maintenance Mode ON (Admin Preview)
         </div>
       )}
-      <Navbar settings={settings} />
+      <Navbar settings={settings} hero={portfolio?.hero} projects={portfolio?.projects} />
       <main>
         {settings.show_hero && (
           <HeroSection

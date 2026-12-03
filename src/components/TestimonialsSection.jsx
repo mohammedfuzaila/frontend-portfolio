@@ -54,7 +54,7 @@ export default function TestimonialsSection({ backendOnline, loaded, initialTest
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="tech-badge mb-4 inline-block">Testimonials</span>
+          <span className="section-eyebrow">08 // Testimonials</span>
           <h2 className="section-title">
             What Clients <span className="gradient-text">Say</span>
           </h2>

@@ -76,20 +76,38 @@ const gradients = [
   'from-indigo-500/30 via-purple-500/20 to-pink-500/30',
 ]
 
-function ProjectCard({ project, index, onClick }) {
+function ProjectCard({ project, index, onClick, isSpotlight = false }) {
   const gradient = gradients[index % gradients.length]
   const highlights = Array.isArray(project.highlights) ? project.highlights : []
+  const tags = Array.isArray(project.tech_tags) ? project.tech_tags : []
+  const extraTagCount = Math.max(0, tags.length - 4)
+  let previewHost = ''
+  if (project.live_url) {
+    try {
+      previewHost = new URL(project.live_url).hostname
+    } catch {
+      previewHost = project.live_url
+    }
+  }
 
   return (
-    <TiltCard>
+    <TiltCard className={isSpotlight ? 'lg:col-span-2' : ''}>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: (index % 6) * 0.07 }}
-        className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-[2rem] overflow-hidden cursor-pointer group transition-all duration-500 h-full hover:border-[var(--primary)]/50 hover:shadow-[0_12px_36px_rgba(56,189,248,0.14)] flex flex-col relative"
+        className={`glass-card rounded-2xl overflow-hidden cursor-pointer group transition-all duration-300 h-full hover:border-[var(--primary)]/50 ${
+          isSpotlight ? 'grid md:grid-cols-12' : 'flex flex-col'
+        } relative`}
         onClick={() => onClick(project)}
       >
-        <div className="relative h-48 overflow-hidden bg-slate-900 border-b border-[var(--border)]">
+        <div
+          className={`relative overflow-hidden bg-slate-900 ${
+            isSpotlight
+              ? 'md:col-span-6 min-h-[220px] md:min-h-full border-b md:border-b-0 md:border-r border-[var(--border)]'
+              : 'h-48 border-b border-[var(--border)]'
+          }`}
+        >
           {project.image_url ? (
             <img
               src={project.image_url}
@@ -98,14 +116,32 @@ function ProjectCard({ project, index, onClick }) {
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
-            <div className={`w-full h-full bg-gradient-to-br ${gradient} flex flex-col items-center justify-center p-6 text-center`}>
-              <span className="font-display font-black text-white/25 text-4xl tracking-tight">
-                {project.title.split(':')[0]}
-              </span>
+            <div className={`w-full h-full bg-gradient-to-br ${gradient} flex flex-col justify-between p-5`}>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/35 border border-white/10 backdrop-blur-md w-fit max-w-full">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-rose-400/70" />
+                  <span className="w-2 h-2 rounded-full bg-amber-400/70" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-400/70" />
+                </span>
+                <span className="text-[11px] font-mono text-white/75 truncate">
+                  {previewHost || 'production-app'}
+                </span>
+              </div>
+              <div className="my-auto py-4 text-center">
+                <span className="font-display font-black text-white/85 text-2xl sm:text-3xl tracking-tight block">
+                  {project.title.split(':')[0]}
+                </span>
+                {project.category && (
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/60 mt-1 block">
+                    {project.category} architecture
+                  </span>
+                )}
+              </div>
+              <div className="h-1" />
             </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] via-transparent to-transparent opacity-85" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)]/85 via-transparent to-transparent opacity-80 pointer-events-none" />
 
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
             {project.is_featured ? (
@@ -126,24 +162,24 @@ function ProjectCard({ project, index, onClick }) {
           </div>
         </div>
 
-        <div className="p-6 flex-1 flex flex-col relative z-10">
+        <div className={`p-6 ${isSpotlight ? 'md:col-span-6 md:p-7 justify-center' : 'flex-1'} flex flex-col relative z-10`}>
           {project.role_label && (
             <div className="text-[11px] font-mono font-semibold text-[var(--primary)] mb-1.5 uppercase tracking-wide">
               {project.role_label}
             </div>
           )}
 
-          <h3 className="font-display font-bold text-[var(--text-primary)] text-xl mb-2.5 group-hover:text-[var(--primary)] transition-colors leading-snug">
+          <h3 className={`font-display font-bold text-[var(--text-primary)] ${isSpotlight ? 'text-2xl' : 'text-xl'} mb-2.5 group-hover:text-[var(--primary)] transition-colors leading-snug`}>
             {project.title}
           </h3>
 
-          <p className="text-[var(--text-secondary)] text-sm mb-4 leading-relaxed line-clamp-2">
+          <p className={`text-[var(--text-secondary)] text-sm mb-4 leading-relaxed ${isSpotlight ? 'line-clamp-3' : 'line-clamp-2'}`}>
             {project.description}
           </p>
 
           {highlights.length > 0 && (
             <ul className="space-y-1.5 mb-5">
-              {highlights.slice(0, 2).map((h, i) => (
+              {highlights.slice(0, isSpotlight ? 3 : 2).map((h, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-[var(--text-muted)]">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] flex-shrink-0 mt-0.5" />
                   <span className="line-clamp-1">{h}</span>
@@ -153,11 +189,16 @@ function ProjectCard({ project, index, onClick }) {
           )}
 
           <div className="flex flex-wrap gap-1.5 mt-auto mb-4">
-            {(project.tech_tags || []).slice(0, 4).map((tag) => (
+            {tags.slice(0, 4).map((tag) => (
               <span key={tag} className="px-2.5 py-1 rounded-md bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-muted)] text-[11px] font-mono">
                 {tag}
               </span>
             ))}
+            {extraTagCount > 0 && (
+              <span className="px-2.5 py-1 rounded-md bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary)] text-[11px] font-mono">
+                +{extraTagCount}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 pt-3 border-t border-[var(--border)]">
@@ -380,7 +421,7 @@ export default function ProjectsSection({ backendOnline, loaded, initialProjects
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <span className="tech-badge mb-4 inline-block">Case Studies &amp; Production</span>
+          <span className="section-eyebrow">03 // Case Studies &amp; Production</span>
           <h2 className="section-title">
             Featured <span className="gradient-text">Projects</span>
           </h2>
@@ -413,13 +454,14 @@ export default function ProjectsSection({ backendOnline, loaded, initialProjects
           </motion.div>
         )}
 
-        <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <motion.div layout className={`grid gap-6 ${filtered.length === 1 ? 'grid-cols-1 max-w-2xl mx-auto' : 'md:grid-cols-2'}`}>
           <AnimatePresence mode="popLayout">
             {filtered.map((project, i) => (
               <ProjectCard
                 key={project.id}
                 project={project}
                 index={i}
+                isSpotlight={filtered.length >= 3 && filtered.length % 2 === 1 && i === 0 && Boolean(project.is_featured)}
                 onClick={(proj) => {
                   trackEvent('project_open', proj.title, proj.id)
                   setSelectedProject(proj)

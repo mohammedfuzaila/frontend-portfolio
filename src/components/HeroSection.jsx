@@ -209,8 +209,8 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
             )}
 
             <div className="space-y-3 w-full">
-              <motion.h1 variants={fadeUpVariant} className="text-4xl sm:text-5xl lg:text-6xl font-black font-display tracking-tight leading-[1.1]">
-                <span className="bg-gradient-to-br from-white via-slate-200 to-slate-400 text-transparent bg-clip-text">
+              <motion.h1 variants={fadeUpVariant} className="text-4xl sm:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] leading-[1.06]">
+                <span className="text-[var(--text-primary)]">
                   {heroData?.name || 'Anaikar Mohammed Fuzail'}
                 </span>
               </motion.h1>
@@ -312,6 +312,13 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
 
               <div className="absolute inset-0 shadow-[inset_0_0_50px_rgba(0,0,0,0.65)] pointer-events-none z-10" />
 
+              {videoSrc && isMuted && (
+                <div className="absolute top-4 left-4 z-20 pointer-events-none hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white/90">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
+                  <span>Intro Video · Tap sound</span>
+                </div>
+              )}
+
               {videoSrc && (
                 <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2.5">
                   <button
@@ -348,20 +355,18 @@ export default function HeroSection({ loaded, initialHero, initialSocials }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.35 }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2"
+          className="glass-card rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border)] backdrop-blur-md"
         >
           {metrics.map((m, idx) => (
             <div
               key={`${m.label}-${idx}`}
-              className="glass-card px-5 py-4 rounded-2xl flex items-center justify-between gap-3 backdrop-blur-md"
+              className="px-6 py-4 flex flex-col justify-center hover:bg-[var(--primary)]/[0.04] transition-colors"
             >
-              <div>
-                <div className="font-display text-2xl sm:text-3xl font-black gradient-text leading-none">
-                  {m.value}
-                </div>
-                <div className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium mt-1.5">
-                  {m.label}
-                </div>
+              <div className="font-display text-2xl sm:text-3xl font-black gradient-text leading-none tabular-nums">
+                {m.value}
+              </div>
+              <div className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium mt-1.5">
+                {m.label}
               </div>
             </div>
           ))}

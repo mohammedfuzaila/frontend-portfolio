@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquareText, Sparkles, Copy, Check } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquareText, Copy, Check } from 'lucide-react'
 import { FaGithub as Github, FaLinkedin as Linkedin, FaTwitter as Twitter } from 'react-icons/fa'
 import { sendContact, fetchSocialLinks } from '../api'
 import toast from 'react-hot-toast'
@@ -78,10 +78,7 @@ export default function ContactSection({ settings, initialSocials }) {
           className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-6"
         >
           <div>
-            <div className="flex items-center gap-2 justify-center sm:justify-start mb-3">
-              <Sparkles className="w-5 h-5 text-[var(--primary)]" />
-              <span className="text-[var(--primary)] font-bold tracking-wide uppercase text-sm">Let's Connect</span>
-            </div>
+            <span className="section-eyebrow">10 // Let's Connect</span>
             <h2 className="font-display text-4xl md:text-5xl font-black text-[var(--text-primary)]">
               Get in <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--accent-teal)]">Touch</span>
             </h2>

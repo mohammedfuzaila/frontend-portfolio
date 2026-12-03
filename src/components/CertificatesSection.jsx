@@ -156,7 +156,7 @@ export default function CertificatesSection({ loaded, initialCertificates }) {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <span className="tech-badge mb-4 inline-block">Certificates</span>
+            <span className="section-eyebrow">07 // Certificates</span>
             <h2 className="section-title">
               My <span className="gradient-text">Certifications</span>
             </h2>

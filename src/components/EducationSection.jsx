@@ -60,7 +60,7 @@ export default function EducationSection({ backendOnline, loaded, initialEducati
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="tech-badge mb-4 inline-block">Academic Background</span>
+          <span className="section-eyebrow">05 // Academic Background</span>
           <h2 className="section-title">
             Education &amp; <span className="gradient-text">Credentials</span>
           </h2>

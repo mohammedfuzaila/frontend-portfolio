@@ -71,7 +71,7 @@ export default function ExperienceSection({ backendOnline, loaded, initialExperi
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="tech-badge mb-4 inline-block">Work History</span>
+          <span className="section-eyebrow">04 // Work History</span>
           <h2 className="section-title">
             Professional <span className="gradient-text">Experience</span>
           </h2>
