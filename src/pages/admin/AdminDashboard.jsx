@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import {
   LayoutDashboard, FolderKanban, Code2, Briefcase, GraduationCap, Award,
@@ -48,8 +48,17 @@ function DashboardTabLoader() {
   )
 }
 
+const VALID_TAB_KEYS = new Set(navSections.map((n) => n.key))
+
 export default function AdminDashboard() {
-  const [activeSection, setActiveSection] = useState('dashboard')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawTab = searchParams.get('tab') || 'dashboard'
+  const activeSection = VALID_TAB_KEYS.has(rawTab) ? rawTab : 'dashboard'
+  const setActiveSection = (key) => {
+    if (key === 'dashboard') setSearchParams({}, { replace: true })
+    else setSearchParams({ tab: key }, { replace: true })
+  }
+
   const [stats, setStats] = useState(null)
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false)
   const [sidebarOpen, setSidebarOpen] = useState(typeof window !== 'undefined' ? window.innerWidth >= 768 : true)
@@ -82,7 +91,7 @@ export default function AdminDashboard() {
       case 'dashboard':
         return (
           <Suspense fallback={<DashboardTabLoader />}>
-            <DashboardView stats={stats} />
+            <DashboardView stats={stats} onNavigateTab={setActiveSection} onRefresh={refreshStats} />
           </Suspense>
         )
       case 'hero':

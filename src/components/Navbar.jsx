@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useScroll } from 'framer-motion'
 import { Menu, X, Sun, Moon, Command } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import CommandMenu from './ui/CommandMenu'
+import { getBrandCopy } from '../utils/catalogConfig'
 
 const ALL_NAV_LINKS = [
   { label: 'Home', href: '#home', settingKey: 'show_hero' },
@@ -38,7 +39,8 @@ function ThemeToggleButton() {
   )
 }
 
-export default function Navbar({ settings, hero, projects }) {
+export default function Navbar({ settings, hero, projects, skills, blogs }) {
+  const { brandName, brandSuffix } = getBrandCopy(settings)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
@@ -109,7 +111,12 @@ export default function Navbar({ settings, hero, projects }) {
             whileHover={{ opacity: 0.85 }}
           >
             <span className="font-display font-black text-xl md:text-2xl tracking-tight text-[var(--text-primary)] flex items-center">
-              fuzail<span className="text-[10px] md:text-xs font-mono font-bold text-[var(--primary)] bg-[var(--primary)]/10 px-1.5 py-0.5 rounded-md ml-1 translate-y-[-2px]">.script</span>
+              {brandName}
+              {brandSuffix && (
+                <span className="text-[10px] md:text-xs font-mono font-bold text-[var(--primary)] bg-[var(--primary)]/10 px-1.5 py-0.5 rounded-md ml-1 translate-y-[-2px]">
+                  {brandSuffix}
+                </span>
+              )}
             </span>
           </motion.a>
 
@@ -262,6 +269,8 @@ export default function Navbar({ settings, hero, projects }) {
         settings={settings}
         hero={hero}
         projects={projects}
+        skills={skills}
+        blogs={blogs}
       />
     </>
   )

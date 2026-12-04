@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { PlusCircle, Trash2, ToggleLeft, ToggleRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { fetchHero, updateHero, fetchAbout, updateAbout } from '../../../api'
+import { ENGINEERING_ICON_OPTIONS } from '../../../utils/catalogConfig'
+import { EngineeringIcon } from '../../../components/ui/CatalogIcon'
 
 const DEFAULT_IMPACT_METRICS = [
   { value: '3', label: 'Tech Internships' },
@@ -66,6 +68,18 @@ function MediaUploadField({ label, accept, currentUrl, cleared, onClearToggle, o
   )
 }
 
+function useUnsavedGuard(dirty) {
+  useEffect(() => {
+    if (!dirty) return undefined
+    const handleBeforeUnload = (e) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [dirty])
+}
+
 export function HeroEditorView() {
   const [heroForm, setHeroForm] = useState({
     name: '',
@@ -76,6 +90,9 @@ export function HeroEditorView() {
     impact_metrics: DEFAULT_IMPACT_METRICS,
     cta_primary_text: 'Explore Projects',
     cta_secondary_text: 'Download Resume',
+    external_resume_url: '',
+    external_video_url: '',
+    external_image_url: '',
     show_open_to_work: true,
     is_active: true,
   })
@@ -86,7 +103,10 @@ export function HeroEditorView() {
   const [currentResumeUrl, setCurrentResumeUrl] = useState('')
   const [currentVideoUrl, setCurrentVideoUrl] = useState('')
   const [clearFlags, setClearFlags] = useState({ image: false, resume: false, video: false })
+  const [dirty, setDirty] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  useUnsavedGuard(dirty)
 
   useEffect(() => {
     fetchHero()
@@ -104,12 +124,16 @@ export function HeroEditorView() {
               : DEFAULT_IMPACT_METRICS,
           cta_primary_text: data.cta_primary_text || 'Explore Projects',
           cta_secondary_text: data.cta_secondary_text || 'Download Resume',
+          external_resume_url: data.external_resume_url || '',
+          external_video_url: data.external_video_url || '',
+          external_image_url: data.external_image_url || '',
           show_open_to_work: data.show_open_to_work !== false,
           is_active: data.is_active !== false,
         })
-        setCurrentHeroImg(data.profile_image_url || '')
-        setCurrentResumeUrl(data.resume_file_url || '')
-        setCurrentVideoUrl(data.video_file_url || '')
+        setCurrentHeroImg(data.uploaded_profile_image_url || data.profile_image_url || '')
+        setCurrentResumeUrl(data.uploaded_resume_file_url || data.resume_file_url || '')
+        setCurrentVideoUrl(data.uploaded_video_file_url || data.video_file_url || '')
+        setDirty(false)
       })
       .catch(() => {})
   }, [])
@@ -160,25 +184,34 @@ export function HeroEditorView() {
     try {
       const res = await updateHero(data)
       toast.success('Hero section updated')
-      setCurrentHeroImg(res.data?.profile_image_url || '')
-      setCurrentResumeUrl(res.data?.resume_file_url || '')
-      setCurrentVideoUrl(res.data?.video_file_url || '')
+      setCurrentHeroImg(res.data?.uploaded_profile_image_url || res.data?.profile_image_url || '')
+      setCurrentResumeUrl(res.data?.uploaded_resume_file_url || res.data?.resume_file_url || '')
+      setCurrentVideoUrl(res.data?.uploaded_video_file_url || res.data?.video_file_url || '')
       setHeroImage(null)
       setResumeFile(null)
       setVideoFile(null)
       setClearFlags({ image: false, resume: false, video: false })
-    } catch {
-      toast.error('Failed to save Hero details')
+      setDirty(false)
+    } catch (err) {
+      const detail = err?.response?.data
+      toast.error(typeof detail === 'object' ? Object.values(detail).flat().join(', ') : 'Failed to save Hero details')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="admin-card space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-1">Hero &amp; Intro Section</h2>
-        <p className="text-slate-400 text-sm">Manage headline, rotating roles, impact metrics bar, resume PDF, and intro video.</p>
+    <form onSubmit={handleSubmit} onChange={() => setDirty(true)} className="admin-card space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold text-white mb-1">Hero &amp; Intro Section</h2>
+          <p className="text-slate-400 text-sm">Manage headline, rotating roles, impact metrics bar, resume PDF, and intro video.</p>
+        </div>
+        {dirty && (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+            Unsaved changes
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -302,6 +335,47 @@ export function HeroEditorView() {
         />
       </div>
 
+      <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3">
+        <div>
+          <p className="text-slate-200 font-semibold text-sm">Optional External CDN URLs (Faster Load on Free Tier)</p>
+          <p className="text-slate-400 text-xs mt-0.5">
+            If set, external HTTPS URLs are used instead of PostgreSQL media streams to avoid backend wake-up latency.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1">External Resume URL</label>
+            <input
+              type="text"
+              className="input-field text-xs"
+              placeholder="https://... or /resume.pdf"
+              value={heroForm.external_resume_url}
+              onChange={(e) => setHeroForm({ ...heroForm, external_resume_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1">External Profile / Poster URL</label>
+            <input
+              type="text"
+              className="input-field text-xs"
+              placeholder="https://... image URL"
+              value={heroForm.external_image_url}
+              onChange={(e) => setHeroForm({ ...heroForm, external_image_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1">External Intro Video URL</label>
+            <input
+              type="text"
+              className="input-field text-xs"
+              placeholder="https://... or /intro.mp4"
+              value={heroForm.external_video_url}
+              onChange={(e) => setHeroForm({ ...heroForm, external_video_url: e.target.value })}
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-slate-400 mb-1">Primary CTA Text</label>
@@ -400,7 +474,10 @@ export function AboutEditorView() {
   const [aboutImage, setAboutImage] = useState(null)
   const [currentAboutImg, setCurrentAboutImg] = useState('')
   const [clearImage, setClearImage] = useState(false)
+  const [dirty, setDirty] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  useUnsavedGuard(dirty)
 
   useEffect(() => {
     fetchAbout()
@@ -436,6 +513,7 @@ export function AboutEditorView() {
           is_active: data.is_active !== false,
         })
         setCurrentAboutImg(data.profile_image_url || '')
+        setDirty(false)
       })
       .catch(() => {})
   }, [])
@@ -482,6 +560,7 @@ export function AboutEditorView() {
       setCurrentAboutImg(res.data?.profile_image_url || '')
       setAboutImage(null)
       setClearImage(false)
+      setDirty(false)
     } catch {
       toast.error('Failed to save About details')
     } finally {
@@ -490,10 +569,17 @@ export function AboutEditorView() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="admin-card space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-1">About, Highlights &amp; Achievements</h2>
-        <p className="text-slate-400 text-sm">Manage bio paragraphs, differentiator pillars, stats, honors, languages, and core stack tagline.</p>
+    <form onSubmit={handleSubmit} onChange={() => setDirty(true)} className="admin-card space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold text-white mb-1">About, Highlights &amp; Achievements</h2>
+          <p className="text-slate-400 text-sm">Manage bio paragraphs, differentiator pillars, stats, honors, languages, and core stack tagline.</p>
+        </div>
+        {dirty && (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+            Unsaved changes
+          </span>
+        )}
       </div>
 
       <div>
@@ -579,50 +665,52 @@ export function AboutEditorView() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {aboutForm.differentiators.map((d, idx) => (
-            <div key={idx} className="p-3 rounded-xl bg-slate-900/50 border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <select
-                  className="input-field text-xs bg-slate-900 text-white py-2 flex-1"
-                  value={d.icon || 'code'}
-                  onChange={(e) => updateDifferentiator(idx, 'icon', e.target.value)}
-                >
-                  <option value="code">Icon: Code</option>
-                  <option value="cpu">Icon: CPU / AI</option>
-                  <option value="users">Icon: Users / Team</option>
-                  <option value="globe">Icon: Globe</option>
-                  <option value="lightbulb">Icon: Lightbulb</option>
-                  <option value="shield">Icon: Shield</option>
-                </select>
-                {aboutForm.differentiators.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setAboutForm((prev) => ({
-                        ...prev,
-                        differentiators: prev.differentiators.filter((_, i) => i !== idx),
-                      }))
-                    }
-                    aria-label="Remove differentiator"
-                    className="text-slate-500 hover:text-red-400 p-1"
+              <div key={idx} className="p-3 rounded-xl bg-slate-900/50 border border-slate-800 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-primary-500/15 border border-primary-500/30 flex items-center justify-center text-primary-400 flex-shrink-0">
+                    <EngineeringIcon name={d.icon || 'code'} className="w-4 h-4" />
+                  </div>
+                  <select
+                    className="input-field text-xs bg-slate-900 text-white py-2 flex-1"
+                    value={d.icon || 'code'}
+                    onChange={(e) => updateDifferentiator(idx, 'icon', e.target.value)}
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
+                    {ENGINEERING_ICON_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  {aboutForm.differentiators.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAboutForm((prev) => ({
+                          ...prev,
+                          differentiators: prev.differentiators.filter((_, i) => i !== idx),
+                        }))
+                      }
+                      aria-label="Remove differentiator"
+                      className="text-slate-500 hover:text-red-400 p-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  className="input-field text-sm"
+                  placeholder="Title"
+                  value={d.title}
+                  onChange={(e) => updateDifferentiator(idx, 'title', e.target.value)}
+                />
+                <textarea
+                  className="input-field text-xs h-16 resize-none"
+                  placeholder="Description"
+                  value={d.desc}
+                  onChange={(e) => updateDifferentiator(idx, 'desc', e.target.value)}
+                />
               </div>
-              <input
-                type="text"
-                className="input-field text-sm"
-                placeholder="Title"
-                value={d.title}
-                onChange={(e) => updateDifferentiator(idx, 'title', e.target.value)}
-              />
-              <textarea
-                className="input-field text-xs h-16 resize-none"
-                placeholder="Description"
-                value={d.desc}
-                onChange={(e) => updateDifferentiator(idx, 'desc', e.target.value)}
-              />
-            </div>
           ))}
         </div>
       </div>

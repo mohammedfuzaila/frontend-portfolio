@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Phone, Heart, ArrowUp } from 'lucide-react'
-import { FaGithub as Github, FaLinkedin as Linkedin, FaTwitter as Twitter } from 'react-icons/fa'
 import { fetchSocialLinks, fetchSettings } from '../api'
+import { resolveSocialPlatformIcon, getBrandCopy } from '../utils/catalogConfig'
 
 const quickLinks = [
   { label: 'Home', href: '#home' },
@@ -12,8 +12,6 @@ const quickLinks = [
   { label: 'Experience', href: '#experience' },
   { label: 'Contact', href: '#contact' },
 ]
-
-const iconMap = { github: Github, linkedin: Linkedin, twitter: Twitter, mail: Mail, phone: Phone }
 
 export default function Footer({ settings: settingsProp, initialSocials }) {
   const [fetchedSocials, setFetchedSocials] = useState([])
@@ -35,6 +33,7 @@ export default function Footer({ settings: settingsProp, initialSocials }) {
   const phone = settings?.contact_phone || '+91 8870539407'
   const location = settings?.contact_location || 'Bengaluru, India'
   const bio = settings?.footer_bio || 'Software Engineer & Python Full Stack Developer building scalable web, mobile, and AI-automated systems.'
+  const { brandName, brandSuffix, brandOwner } = getBrandCopy(settings)
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
@@ -58,7 +57,12 @@ export default function Footer({ settings: settingsProp, initialSocials }) {
                 <img src="/favicon.svg" alt="fuzail.script logo" className="w-full h-full" />
               </div>
               <span className="font-display font-black text-xl tracking-tight text-white flex items-center">
-                fuzail<span className="text-xs font-mono font-bold text-primary-400 bg-primary-500/10 border border-primary-500/20 px-1.5 py-0.5 rounded-lg ml-1">.script</span>
+                {brandName}
+                {brandSuffix && (
+                  <span className="text-xs font-mono font-bold text-primary-400 bg-primary-500/10 border border-primary-500/20 px-1.5 py-0.5 rounded-lg ml-1">
+                    {brandSuffix}
+                  </span>
+                )}
               </span>
             </div>
             <p className="text-slate-400 text-sm leading-relaxed mb-6">
@@ -75,7 +79,7 @@ export default function Footer({ settings: settingsProp, initialSocials }) {
                     href = `tel:${href}`
                   }
                 }
-                const Icon = iconMap[s.platform?.toLowerCase()] || Mail
+                const Icon = resolveSocialPlatformIcon(s.platform, s.icon, Mail)
                 return (
                   <motion.a
                     key={s.id || s.platform}
@@ -136,7 +140,12 @@ export default function Footer({ settings: settingsProp, initialSocials }) {
           <p className="text-slate-500 text-sm flex items-center gap-1.5">
             © {new Date().getFullYear()}{' '}
             <span className="font-display font-black tracking-tight text-white text-xs inline-flex items-center">
-              fuzail<span className="text-[10px] font-mono font-bold text-primary-400 bg-primary-500/10 border border-primary-500/20 px-1 py-0.5 rounded ml-0.5">.script</span>
+              {brandName}
+              {brandSuffix && (
+                <span className="text-[10px] font-mono font-bold text-primary-400 bg-primary-500/10 border border-primary-500/20 px-1 py-0.5 rounded ml-0.5">
+                  {brandSuffix}
+                </span>
+              )}
             </span>
             . Made with
             <Heart className="w-4 h-4 text-red-400 fill-red-400" />
@@ -147,7 +156,7 @@ export default function Footer({ settings: settingsProp, initialSocials }) {
               rel="noopener noreferrer"
               className="text-primary-400 hover:text-primary-300 underline underline-offset-2 transition-colors font-medium"
             >
-              Fuzail
+              {brandOwner}
             </a>
           </p>
           <div className="flex items-center gap-4">

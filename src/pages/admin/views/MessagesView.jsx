@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Mail, Trash2 } from 'lucide-react'
+import { Mail, Trash2, CheckCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { fetchAllMessages, markMessageRead, deleteMessage } from '../../../api'
+import {
+  fetchAllMessages,
+  markMessageRead,
+  markAllMessagesRead,
+  bulkDeleteMessages,
+  deleteMessage,
+} from '../../../api'
 import { AdminSearchInput } from './AdminTableShell'
 
 export default function MessagesView({ onStatsRefresh }) {
   const [messages, setMessages] = useState([])
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [search, setSearch] = useState('')
+  const [selectedIds, setSelectedIds] = useState([])
 
   useEffect(() => {
     fetchAllMessages()
@@ -31,11 +38,42 @@ export default function MessagesView({ onStatsRefresh }) {
     try {
       await deleteMessage(id)
       setMessages((m) => m.filter((msg) => msg.id !== id))
+      setSelectedIds((prev) => prev.filter((sid) => sid !== id))
       onStatsRefresh?.()
       toast.success('Message deleted')
     } catch {
       toast.error('Failed to delete message')
     }
+  }
+
+  const handleMarkAllRead = async () => {
+    try {
+      await markAllMessagesRead()
+      setMessages((m) => m.map((msg) => ({ ...msg, is_read: true })))
+      onStatsRefresh?.()
+      toast.success('All messages marked as read')
+    } catch {
+      toast.error('Failed to mark all read')
+    }
+  }
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return
+    if (!confirm(`Delete ${selectedIds.length} selected message(s) permanently?`)) return
+    try {
+      await bulkDeleteMessages(selectedIds)
+      const idSet = new Set(selectedIds)
+      setMessages((m) => m.filter((msg) => !idSet.has(msg.id)))
+      setSelectedIds([])
+      onStatsRefresh?.()
+      toast.success('Selected messages deleted')
+    } catch {
+      toast.error('Failed to delete selected messages')
+    }
+  }
+
+  const toggleSelect = (id) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
 
   const unreadCount = messages.filter((m) => !m.is_read).length
@@ -80,6 +118,26 @@ export default function MessagesView({ onStatsRefresh }) {
           >
             {unreadOnly ? 'Showing Unread Only' : 'Filter: Unread Only'}
           </button>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMarkAllRead}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              Mark All Read
+            </button>
+          )}
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              onClick={handleBulkDelete}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Delete Selected ({selectedIds.length})
+            </button>
+          )}
         </div>
       </div>
 
@@ -92,16 +150,25 @@ export default function MessagesView({ onStatsRefresh }) {
             }`}
           >
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-semibold text-white">{msg.name}</span>
-                  {!msg.is_read && <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />}
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <input
+                  type="checkbox"
+                  aria-label={`Select message from ${msg.name}`}
+                  checked={selectedIds.includes(msg.id)}
+                  onChange={() => toggleSelect(msg.id)}
+                  className="mt-1 w-4 h-4 rounded border-slate-700 bg-slate-800 text-primary-600 flex-shrink-0 cursor-pointer"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-semibold text-white">{msg.name}</span>
+                    {!msg.is_read && <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />}
+                  </div>
+                  <div className="text-slate-400 text-xs mb-2">
+                    {msg.email} · {new Date(msg.created_at).toLocaleDateString()}
+                  </div>
+                  <div className="font-medium text-slate-300 text-sm mb-1">{msg.subject}</div>
+                  <p className="text-slate-400 text-sm leading-relaxed break-words">{msg.message}</p>
                 </div>
-                <div className="text-slate-400 text-xs mb-2">
-                  {msg.email} · {new Date(msg.created_at).toLocaleDateString()}
-                </div>
-                <div className="font-medium text-slate-300 text-sm mb-1">{msg.subject}</div>
-                <p className="text-slate-400 text-sm leading-relaxed break-words">{msg.message}</p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <a

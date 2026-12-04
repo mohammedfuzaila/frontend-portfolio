@@ -8,6 +8,20 @@ import {
   updateSeo,
   changePassword,
 } from '../../../api'
+import { SECTION_COPY_DEFAULTS } from '../../../utils/catalogConfig'
+
+const EDITABLE_SECTION_META = [
+  { key: 'about', label: 'About Section' },
+  { key: 'skills', label: 'Skills Section' },
+  { key: 'projects', label: 'Projects Section' },
+  { key: 'experience', label: 'Experience Section' },
+  { key: 'education', label: 'Education Section' },
+  { key: 'services', label: 'Services Section' },
+  { key: 'certificates', label: 'Certificates Section' },
+  { key: 'testimonials', label: 'Testimonials Section' },
+  { key: 'blog', label: 'Blog Section' },
+  { key: 'contact', label: 'Contact Section' },
+]
 
 export default function SettingsPanel() {
   const [activeTab, setActiveTab] = useState('toggles')
@@ -31,6 +45,7 @@ export default function SettingsPanel() {
     availability_text: 'Open for Software Engineer & Python Full Stack roles',
     footer_bio: 'Software Engineer & Python Full Stack Developer building scalable web, mobile, and AI-automated systems.',
     footer_tech_stack: 'React · FastAPI · Tailwind CSS',
+    section_content: {},
   })
 
   const [seoForm, setSeoForm] = useState({
@@ -50,10 +65,12 @@ export default function SettingsPanel() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (activeTab === 'toggles') {
+    if (activeTab === 'toggles' || activeTab === 'branding') {
       fetchSettings()
         .then(({ data }) => {
-          if (data && Object.keys(data).length > 0) setSiteSettings(data)
+          if (data && Object.keys(data).length > 0) {
+            setSiteSettings({ ...data, section_content: data.section_content || {} })
+          }
         })
         .catch(() => {})
     } else if (activeTab === 'seo') {
@@ -99,6 +116,31 @@ export default function SettingsPanel() {
       toast.success('Contact & footer info updated')
     } catch {
       toast.error('Failed to update contact info')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const sectionContent = siteSettings.section_content || {}
+
+  const updateSectionCopyField = (fieldKey, value) => {
+    setSiteSettings((prev) => ({
+      ...prev,
+      section_content: { ...(prev.section_content || {}), [fieldKey]: value },
+    }))
+  }
+
+  const handleBrandingSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      const { data } = await updateSiteSettings({
+        section_content: siteSettings.section_content || {},
+      })
+      if (data) setSiteSettings((prev) => ({ ...prev, section_content: data.section_content || {} }))
+      toast.success('Site copy & branding saved')
+    } catch {
+      toast.error('Failed to save site copy')
     } finally {
       setLoading(false)
     }
@@ -151,6 +193,7 @@ export default function SettingsPanel() {
       <div className="flex flex-wrap border-b border-slate-800 gap-2">
         {[
           { key: 'toggles', label: 'Site Toggles & Contact' },
+          { key: 'branding', label: 'Section Copy & Branding' },
           { key: 'seo', label: 'SEO & Social Card' },
           { key: 'security', label: 'Security' },
         ].map((tab) => (
@@ -175,7 +218,7 @@ export default function SettingsPanel() {
             <h3 className="text-white font-bold text-lg mb-4">Display Toggles</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.entries(siteSettings).map(([key, val]) => {
-                if (typeof val !== 'boolean') return null
+                if (typeof val !== 'boolean' || key === 'maintenance_mode') return null
                 const label = key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
                 return (
                   <div
@@ -196,6 +239,35 @@ export default function SettingsPanel() {
                   </div>
                 )
               })}
+            </div>
+
+            <div
+              className={`mt-4 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                siteSettings.maintenance_mode
+                  ? 'border-amber-500/40 bg-amber-500/10'
+                  : 'border-slate-800 bg-slate-900/50'
+              }`}
+            >
+              <div>
+                <p className="text-white font-semibold text-sm">Maintenance Mode (Hides Public Site)</p>
+                <p className="text-slate-400 text-xs mt-0.5">
+                  When ON, public visitors see &ldquo;Under Maintenance&rdquo; while signed-in admins still preview the site.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleSetting('maintenance_mode')}
+                className={`flex items-center gap-1.5 text-sm font-semibold transition-colors flex-shrink-0 ${
+                  siteSettings.maintenance_mode ? 'text-amber-400' : 'text-slate-500'
+                }`}
+              >
+                {siteSettings.maintenance_mode ? (
+                  <ToggleRight className="w-6 h-6 flex-shrink-0" />
+                ) : (
+                  <ToggleLeft className="w-6 h-6 flex-shrink-0" />
+                )}
+                <span className="text-xs font-bold">{siteSettings.maintenance_mode ? 'ON' : 'OFF'}</span>
+              </button>
             </div>
           </div>
 
@@ -268,6 +340,136 @@ export default function SettingsPanel() {
             </div>
           </form>
         </div>
+      )}
+
+      {activeTab === 'branding' && (
+        <form onSubmit={handleBrandingSubmit} className="space-y-6">
+          <div className="admin-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-white font-bold text-lg">Brand Name &amp; Category Order</h3>
+                <p className="text-slate-400 text-xs mt-0.5">
+                  Customize the header/footer logo text and optional category tab order (leave blank for default).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSiteSettings((prev) => ({ ...prev, section_content: {} }))}
+                className="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700"
+              >
+                Reset to Defaults
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-400 mb-1">Brand Primary Text</label>
+                <input
+                  type="text"
+                  className="input-field text-sm"
+                  placeholder={SECTION_COPY_DEFAULTS.brand_name}
+                  value={sectionContent.brand_name ?? ''}
+                  onChange={(e) => updateSectionCopyField('brand_name', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-400 mb-1">Brand Tag / Suffix</label>
+                <input
+                  type="text"
+                  className="input-field text-sm font-mono"
+                  placeholder={SECTION_COPY_DEFAULTS.brand_suffix}
+                  value={sectionContent.brand_suffix ?? ''}
+                  onChange={(e) => updateSectionCopyField('brand_suffix', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-400 mb-1">Footer Author Name</label>
+                <input
+                  type="text"
+                  className="input-field text-sm"
+                  placeholder={SECTION_COPY_DEFAULTS.brand_owner}
+                  value={sectionContent.brand_owner ?? ''}
+                  onChange={(e) => updateSectionCopyField('brand_owner', e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div>
+                <label className="block text-xs font-medium text-slate-400 mb-1">
+                  Skills Category Order (comma separated keys)
+                </label>
+                <input
+                  type="text"
+                  className="input-field text-sm font-mono"
+                  placeholder="languages, backend, frontend, ai_qa, mobile, database"
+                  value={sectionContent.skills_category_order ?? ''}
+                  onChange={(e) => updateSectionCopyField('skills_category_order', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-400 mb-1">
+                  Projects Category Order (comma separated keys)
+                </label>
+                <input
+                  type="text"
+                  className="input-field text-sm font-mono"
+                  placeholder="saas, fullstack, web, mobile, backend, ui"
+                  value={sectionContent.projects_category_order ?? ''}
+                  onChange={(e) => updateSectionCopyField('projects_category_order', e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="admin-card space-y-5">
+            <h3 className="text-white font-bold text-lg">Editable Section Headings &amp; Subtitles</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {EDITABLE_SECTION_META.map(({ key, label }) => (
+                <div key={key} className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+                  <div className="text-xs font-bold uppercase tracking-wider text-primary-400">{label}</div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Eyebrow Label</label>
+                    <input
+                      type="text"
+                      className="input-field text-xs py-2"
+                      placeholder={SECTION_COPY_DEFAULTS[`${key}_eyebrow`]}
+                      value={sectionContent[`${key}_eyebrow`] ?? ''}
+                      onChange={(e) => updateSectionCopyField(`${key}_eyebrow`, e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Heading Title</label>
+                    <input
+                      type="text"
+                      className="input-field text-xs py-2"
+                      placeholder={SECTION_COPY_DEFAULTS[`${key}_title`]}
+                      value={sectionContent[`${key}_title`] ?? ''}
+                      onChange={(e) => updateSectionCopyField(`${key}_title`, e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Subtitle</label>
+                    <input
+                      type="text"
+                      className="input-field text-xs py-2"
+                      placeholder={SECTION_COPY_DEFAULTS[`${key}_subtitle`]}
+                      value={sectionContent[`${key}_subtitle`] ?? ''}
+                      onChange={(e) => updateSectionCopyField(`${key}_subtitle`, e.target.value)}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2 flex justify-end">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full sm:w-auto px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50"
+              >
+                {loading ? 'Saving...' : 'Save Section Copy & Branding'}
+              </button>
+            </div>
+          </div>
+        </form>
       )}
 
       {activeTab === 'seo' && (

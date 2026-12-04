@@ -1,8 +1,8 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Edit3, Trash2, Globe } from 'lucide-react'
 import {
-  fetchProjects, deleteProject, updateProject,
-  fetchSkills, deleteSkill, updateSkill,
+  fetchProjects, deleteProject, updateProject, renameProjectCategory,
+  fetchSkills, deleteSkill, updateSkill, renameSkillCategory,
   fetchExperience, deleteExperience, updateExperience,
   fetchCertificates, deleteCertificate, updateCertificate,
   fetchTestimonials, deleteTestimonial, updateTestimonial,
@@ -14,20 +14,34 @@ import ExperienceFormModal from '../components/ExperienceFormModal'
 import CertificateFormModal from '../components/CertificateFormModal'
 import TestimonialFormModal from '../components/TestimonialFormModal'
 import ServiceFormModal from '../components/ServiceFormModal'
+import AdminCategoryBar from '../components/AdminCategoryBar'
 import { CrudTableShell, ReorderButtons } from './AdminTableShell'
-import { swapItemOrder, useAdminCollection } from './useAdminCollection'
+import { swapItemOrder, toggleCollectionFlag, useAdminCollection } from './useAdminCollection'
+import {
+  SKILL_CATEGORY_PRESETS,
+  PROJECT_CATEGORY_PRESETS,
+  formatCategoryLabel,
+} from '../../../utils/catalogConfig'
 
-function StatusPill({ active }) {
+export function StatusPill({ active, onClick, activeLabel = 'Active', inactiveLabel = 'Hidden' }) {
+  const isOn = active !== false
+  const classes = `text-[10px] font-semibold px-2 py-0.5 rounded-full transition-opacity ${
+    isOn
+      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+      : 'bg-slate-800 text-slate-400 border border-slate-700'
+  }`
+  if (!onClick) {
+    return <span className={classes}>{isOn ? activeLabel : inactiveLabel}</span>
+  }
   return (
-    <span
-      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-        active !== false
-          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-          : 'bg-slate-800 text-slate-400 border border-slate-700'
-      }`}
+    <button
+      type="button"
+      onClick={onClick}
+      title="Click to toggle visibility"
+      className={`${classes} hover:opacity-80 cursor-pointer`}
     >
-      {active !== false ? 'Active' : 'Hidden'}
-    </span>
+      {isOn ? activeLabel : inactiveLabel}
+    </button>
   )
 }
 
@@ -73,6 +87,7 @@ function RowActions({ index, total, onUp, onDown, externalUrl, onEdit, onDelete 
 }
 
 export function ProjectsView() {
+  const [selectedCategory, setSelectedCategory] = useState('all')
   const {
     items: projects, setItems: setProjects,
     selected, isModalOpen, search, setSearch,
@@ -83,9 +98,10 @@ export function ProjectsView() {
     deleteError: 'Failed to delete',
   })
 
-  const filtered = projects.filter((p) =>
-    matchesQuery([p.title, p.category, p.description], search)
-  )
+  const filtered = projects.filter((p) => {
+    if (selectedCategory !== 'all' && p.category !== selectedCategory) return false
+    return matchesQuery([p.title, p.category, p.description], search)
+  })
 
   return (
     <>
@@ -97,6 +113,21 @@ export function ProjectsView() {
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search projects..."
+        belowHeader={
+          <AdminCategoryBar
+            items={projects}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            formatLabel={(k) => formatCategoryLabel(k, PROJECT_CATEGORY_PRESETS)}
+            orderSettingKey="projects_category_order"
+            presets={PROJECT_CATEGORY_PRESETS}
+            onRenameCategory={async (payload) => {
+              const res = await renameProjectCategory(payload)
+              loadData()
+              return res
+            }}
+          />
+        }
         headers={[
           { label: 'Title', className: 'text-left py-3 px-4' },
           { label: 'Category', className: 'text-left py-3 px-4 hidden md:table-cell' },
@@ -104,22 +135,36 @@ export function ProjectsView() {
           { label: 'Actions', className: 'text-right py-3 px-4' },
         ]}
         isEmpty={filtered.length === 0}
-        emptyMessage={search ? 'No projects match your search.' : 'No projects found.'}
+        emptyMessage={search || selectedCategory !== 'all' ? 'No projects match your filter.' : 'No projects found.'}
       >
         {filtered.map((p) => {
           const origIdx = projects.findIndex((item) => item.id === p.id)
           return (
             <tr key={p.id} className="hover:bg-slate-700/30 transition-colors">
               <td className="py-3 px-4">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-white">{p.title}</span>
-                  <StatusPill active={p.is_active} />
+                <div className="flex items-center gap-3">
+                  {p.image_url && (
+                    <img
+                      src={p.image_url}
+                      alt={p.title}
+                      className="w-10 h-10 rounded-lg object-cover border border-slate-700 flex-shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-medium text-white">{p.title}</span>
+                      <StatusPill
+                        active={p.is_active}
+                        onClick={() => toggleCollectionFlag(setProjects, p, 'is_active', updateProject)}
+                      />
+                    </div>
+                    <div className="text-slate-400 text-xs line-clamp-1">{p.description}</div>
+                  </div>
                 </div>
-                <div className="text-slate-400 text-xs line-clamp-1">{p.description}</div>
               </td>
               <td className="py-3 px-4 hidden md:table-cell">
                 <span className="text-xs bg-primary-500/20 text-primary-300 px-2 py-1 rounded-full">
-                  {p.category}
+                  {formatCategoryLabel(p.category, PROJECT_CATEGORY_PRESETS)}
                 </span>
               </td>
               <td className="py-3 px-4 hidden lg:table-cell text-slate-400">
@@ -145,6 +190,7 @@ export function ProjectsView() {
         isOpen={isModalOpen}
         onClose={closeModal}
         project={selected}
+        existingItems={projects}
         onSuccess={loadData}
       />
     </>
@@ -152,6 +198,7 @@ export function ProjectsView() {
 }
 
 export function SkillsView() {
+  const [selectedCategory, setSelectedCategory] = useState('all')
   const {
     items: skills, setItems: setSkills,
     selected, isModalOpen, search, setSearch,
@@ -162,7 +209,10 @@ export function SkillsView() {
     deleteError: 'Failed to delete skill',
   })
 
-  const filtered = skills.filter((s) => matchesQuery([s.name, s.category], search))
+  const filtered = skills.filter((s) => {
+    if (selectedCategory !== 'all' && s.category !== selectedCategory) return false
+    return matchesQuery([s.name, s.category], search)
+  })
 
   return (
     <>
@@ -174,6 +224,21 @@ export function SkillsView() {
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search skills..."
+        belowHeader={
+          <AdminCategoryBar
+            items={skills}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            formatLabel={(k) => formatCategoryLabel(k, SKILL_CATEGORY_PRESETS)}
+            orderSettingKey="skills_category_order"
+            presets={SKILL_CATEGORY_PRESETS}
+            onRenameCategory={async (payload) => {
+              const res = await renameSkillCategory(payload)
+              loadData()
+              return res
+            }}
+          />
+        }
         headers={[
           { label: 'Name', className: 'text-left py-3 px-4' },
           { label: 'Category', className: 'text-left py-3 px-4 hidden md:table-cell' },
@@ -181,7 +246,7 @@ export function SkillsView() {
           { label: 'Actions', className: 'text-right py-3 px-4' },
         ]}
         isEmpty={filtered.length === 0}
-        emptyMessage={search ? 'No skills match your search.' : 'No skills found.'}
+        emptyMessage={search || selectedCategory !== 'all' ? 'No skills match your filter.' : 'No skills found.'}
       >
         {filtered.map((s) => {
           const origIdx = skills.findIndex((item) => item.id === s.id)
@@ -190,9 +255,14 @@ export function SkillsView() {
               <td className="py-3 px-4 font-medium text-white flex items-center gap-2 flex-wrap">
                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: s.color || '#6C63FF' }} />
                 <span>{s.name}</span>
-                <StatusPill active={s.is_active} />
+                <StatusPill
+                  active={s.is_active}
+                  onClick={() => toggleCollectionFlag(setSkills, s, 'is_active', updateSkill)}
+                />
               </td>
-              <td className="py-3 px-4 hidden md:table-cell capitalize text-slate-300">{s.category}</td>
+              <td className="py-3 px-4 hidden md:table-cell text-slate-300">
+                {formatCategoryLabel(s.category, SKILL_CATEGORY_PRESETS)}
+              </td>
               <td className="py-3 px-4 hidden md:table-cell text-slate-400 font-semibold">{s.level}%</td>
               <td className="py-3 px-4">
                 <RowActions
@@ -213,6 +283,7 @@ export function SkillsView() {
         isOpen={isModalOpen}
         onClose={closeModal}
         skill={selected}
+        existingItems={skills}
         onSuccess={loadData}
       />
     </>
@@ -263,7 +334,10 @@ export function ExperienceView({ itemType = 'work' }) {
               <td className="py-3 px-4 font-medium text-white">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span>{exp.role}</span>
-                  <StatusPill active={exp.is_active} />
+                  <StatusPill
+                    active={exp.is_active}
+                    onClick={() => toggleCollectionFlag(setExperiences, exp, 'is_active', updateExperience)}
+                  />
                 </div>
               </td>
               <td className="py-3 px-4 hidden md:table-cell text-slate-300">{exp.company}</td>
@@ -331,9 +405,21 @@ export function CertificatesView() {
           return (
             <tr key={c.id} className="hover:bg-slate-700/30 transition-colors">
               <td className="py-3 px-4 font-medium text-white">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span>{c.title}</span>
-                  <StatusPill active={c.is_active} />
+                <div className="flex items-center gap-3">
+                  {c.image_url && (
+                    <img
+                      src={c.image_url}
+                      alt={c.title}
+                      className="w-9 h-9 rounded-lg object-cover border border-slate-700 flex-shrink-0"
+                    />
+                  )}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>{c.title}</span>
+                    <StatusPill
+                      active={c.is_active}
+                      onClick={() => toggleCollectionFlag(setCerts, c, 'is_active', updateCertificate)}
+                    />
+                  </div>
                 </div>
               </td>
               <td className="py-3 px-4 hidden md:table-cell text-slate-300">{c.issuer}</td>
@@ -401,9 +487,21 @@ export function TestimonialsView() {
           return (
             <tr key={t.id} className="hover:bg-slate-700/30 transition-colors">
               <td className="py-3 px-4 font-medium text-white">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span>{t.name}</span>
-                  <StatusPill active={t.is_active} />
+                <div className="flex items-center gap-3">
+                  {t.avatar_url && (
+                    <img
+                      src={t.avatar_url}
+                      alt={t.name}
+                      className="w-8 h-8 rounded-full object-cover border border-slate-700 flex-shrink-0"
+                    />
+                  )}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>{t.name}</span>
+                    <StatusPill
+                      active={t.is_active}
+                      onClick={() => toggleCollectionFlag(setTestimonials, t, 'is_active', updateTestimonial)}
+                    />
+                  </div>
                 </div>
               </td>
               <td className="py-3 px-4 hidden md:table-cell text-slate-300">
@@ -476,7 +574,10 @@ export function ServicesView() {
               <td className="py-3 px-4">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium text-white">{s.title}</span>
-                  <StatusPill active={s.is_active} />
+                  <StatusPill
+                    active={s.is_active}
+                    onClick={() => toggleCollectionFlag(setServices, s, 'is_active', updateService)}
+                  />
                 </div>
                 <div className="text-slate-400 text-xs line-clamp-1">{s.description}</div>
               </td>

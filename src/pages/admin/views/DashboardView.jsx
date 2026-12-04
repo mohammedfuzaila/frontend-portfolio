@@ -1,33 +1,66 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   FolderKanban, Code2, Award, MessageSquare, FileText,
-  Download, MousePointerClick, Users, ExternalLink, DatabaseBackup
+  Download, MousePointerClick, Users, ExternalLink, DatabaseBackup, Upload
 } from 'lucide-react'
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import toast from 'react-hot-toast'
-import { fetchPortfolio } from '../../../api'
+import { fetchPortfolio, restorePortfolioBackup } from '../../../api'
 
-function StatCard({ icon: Icon, label, value, color, trend }) {
-  return (
-    <div className="admin-card flex items-center gap-4">
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${color}`}>
+function StatCard({ icon: Icon, label, value, color, trend, onClick }) {
+  const interactive = typeof onClick === 'function'
+  const baseClass = `admin-card flex items-center gap-4 text-left w-full ${
+    interactive ? 'hover:border-primary-500/50 transition-colors cursor-pointer' : ''
+  }`
+  const content = (
+    <>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
         <Icon className="w-6 h-6 text-white" />
       </div>
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         <div className="text-2xl font-bold text-white">{value ?? '—'}</div>
-        <div className="text-slate-400 text-sm">{label}</div>
+        <div className="text-slate-400 text-sm truncate">{label}</div>
       </div>
       {trend && <div className="text-green-400 text-xs font-medium">↑ {trend}</div>}
-    </div>
+    </>
   )
+  if (interactive) {
+    return (
+      <button type="button" onClick={onClick} className={baseClass}>
+        {content}
+      </button>
+    )
+  }
+  return <div className={baseClass}>{content}</div>
 }
 
-export default function DashboardView({ stats }) {
+export default function DashboardView({ stats, onNavigateTab, onRefresh }) {
   const [exporting, setExporting] = useState(false)
+  const [restoring, setRestoring] = useState(false)
+  const restoreInputRef = useRef(null)
   const topProjects = stats?.top_projects || []
   const desktopVisits = stats?.device_breakdown?.desktop ?? 0
   const mobileVisits = stats?.device_breakdown?.mobile ?? 0
   const totalDev = desktopVisits + mobileVisits
+
+  const handleRestoreFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!confirm('Restore portfolio singletons & items from this JSON backup?')) return
+    setRestoring(true)
+    try {
+      const text = await file.text()
+      const parsed = JSON.parse(text)
+      const { data } = await restorePortfolioBackup(parsed)
+      toast.success(`Restored (${data?.created ?? 0} created, ${data?.updated ?? 0} updated)`)
+      onRefresh?.()
+    } catch (err) {
+      toast.error(err?.response?.data?.detail || 'Invalid or failed JSON restore')
+    } finally {
+      setRestoring(false)
+    }
+  }
 
   const handleExportBackup = async () => {
     setExporting(true)
@@ -60,6 +93,22 @@ export default function DashboardView({ stats }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <input
+            ref={restoreInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={handleRestoreFile}
+          />
+          <button
+            type="button"
+            onClick={() => restoreInputRef.current?.click()}
+            disabled={restoring}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white hover:border-primary-500/50 transition-colors disabled:opacity-50"
+          >
+            <Upload className="w-4 h-4 text-emerald-400" />
+            <span>{restoring ? 'Restoring…' : 'JSON Restore'}</span>
+          </button>
           <button
             type="button"
             onClick={handleExportBackup}
@@ -84,13 +133,13 @@ export default function DashboardView({ stats }) {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={Users} label="Total Visits" value={stats?.total_visits} color="bg-sky-600" />
-        <StatCard icon={Download} label="Resume Downloads" value={stats?.resume_downloads} color="bg-emerald-600" />
-        <StatCard icon={MousePointerClick} label="Project Clicks" value={stats?.project_clicks} color="bg-indigo-600" />
-        <StatCard icon={MessageSquare} label="Unread Messages" value={stats?.unread_messages} color="bg-rose-600" />
-        <StatCard icon={FolderKanban} label="Projects" value={stats?.total_projects} color="bg-primary-600" />
-        <StatCard icon={Code2} label="Skills" value={stats?.total_skills} color="bg-blue-600" />
-        <StatCard icon={FileText} label="Published Blogs" value={stats?.published_blogs} color="bg-teal-600" />
-        <StatCard icon={Award} label="Certificates" value={stats?.total_certificates} color="bg-pink-600" />
+        <StatCard icon={Download} label="Resume Downloads" value={stats?.resume_downloads} color="bg-emerald-600" onClick={() => onNavigateTab?.('hero')} />
+        <StatCard icon={MousePointerClick} label="Project Clicks" value={stats?.project_clicks} color="bg-indigo-600" onClick={() => onNavigateTab?.('projects')} />
+        <StatCard icon={MessageSquare} label="Unread Messages" value={stats?.unread_messages} color="bg-rose-600" onClick={() => onNavigateTab?.('messages')} />
+        <StatCard icon={FolderKanban} label="Projects" value={stats?.total_projects} color="bg-primary-600" onClick={() => onNavigateTab?.('projects')} />
+        <StatCard icon={Code2} label="Skills" value={stats?.total_skills} color="bg-blue-600" onClick={() => onNavigateTab?.('skills')} />
+        <StatCard icon={FileText} label="Published Blogs" value={stats?.published_blogs} color="bg-teal-600" onClick={() => onNavigateTab?.('blogs')} />
+        <StatCard icon={Award} label="Certificates" value={stats?.total_certificates} color="bg-pink-600" onClick={() => onNavigateTab?.('certificates')} />
       </div>
 
       {/* Chart + Engagement Breakdown */}

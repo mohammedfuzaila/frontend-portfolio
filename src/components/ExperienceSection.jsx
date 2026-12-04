@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Briefcase, MapPin, Calendar, CheckCircle2 } from 'lucide-react'
 import { fetchExperience } from '../api'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 const fallbackWork = [
   {
@@ -41,7 +43,7 @@ const fallbackWork = [
   },
 ]
 
-export default function ExperienceSection({ backendOnline, loaded, initialExperience }) {
+export default function ExperienceSection({ backendOnline, loaded, settings, initialExperience }) {
   const [fetchedItems, setFetchedItems] = useState(null)
 
   useEffect(() => {
@@ -61,6 +63,7 @@ export default function ExperienceSection({ backendOnline, loaded, initialExperi
     : (loaded && !backendOnline ? fallbackWork : null)
 
   if (!workItems || workItems.length === 0) return null
+  const copy = getSectionCopy(settings, 'experience')
 
   return (
     <section id="experience" className="section bg-transparent relative overflow-hidden">
@@ -71,12 +74,12 @@ export default function ExperienceSection({ backendOnline, loaded, initialExperi
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="section-eyebrow">04 // Work History</span>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
           <h2 className="section-title">
-            Professional <span className="gradient-text">Experience</span>
+            <GradientTitleText text={copy.title} />
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            Internships and engineering leadership across full-stack, mobile, and AI QA automation
+            {copy.subtitle}
           </p>
         </motion.div>
 

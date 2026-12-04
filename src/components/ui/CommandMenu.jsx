@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search, ArrowRight, Sun, Moon, Copy, Check, Download, Mail,
@@ -7,9 +8,10 @@ import {
 import { useTheme } from '../../context/ThemeContext'
 import toast from 'react-hot-toast'
 
-function CommandMenuDialog({ onClose, settings, hero, projects }) {
+function CommandMenuDialog({ onClose, settings, hero, projects, skills, blogs }) {
   const [query, setQuery] = useState('')
   const { theme, toggleTheme } = useTheme()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const onKey = (e) => {
@@ -51,13 +53,42 @@ function CommandMenuDialog({ onClose, settings, hero, projects }) {
         action: () => jumpTo(s.id),
       }))
 
-    const projectItems = (Array.isArray(projects) ? projects : []).slice(0, 6).map((p) => ({
+    const projectItems = (Array.isArray(projects) ? projects : []).map((p) => ({
       key: `proj-${p.id || p.title}`,
       title: p.title,
       subtitle: p.role_label || p.category || 'Project',
       group: 'Projects',
       icon: FolderGit2,
-      action: () => jumpTo('projects'),
+      action: () => {
+        if (p.id) {
+          onClose()
+          navigate(`/projects/${p.id}`)
+        } else {
+          jumpTo('projects')
+        }
+      },
+    }))
+
+    const skillItems = (Array.isArray(skills) ? skills : []).map((s) => ({
+      key: `skill-${s.id || s.name}`,
+      title: s.name,
+      subtitle: s.category || 'Skill',
+      group: 'Skills',
+      icon: Cpu,
+      action: () => jumpTo('skills'),
+    }))
+
+    const blogItems = (Array.isArray(blogs) ? blogs : []).map((b) => ({
+      key: `blog-${b.id || b.slug}`,
+      title: b.title,
+      subtitle: `${b.category || 'Blog'} · ${b.read_time || 5} min read`,
+      group: 'Blog',
+      icon: BookOpen,
+      action: () => {
+        onClose()
+        if (b.slug) navigate(`/blog/${b.slug}`)
+        else jumpTo('blog')
+      },
     }))
 
     const actions = [
@@ -98,8 +129,8 @@ function CommandMenuDialog({ onClose, settings, hero, projects }) {
       },
     ]
 
-    return [...actions, ...sections, ...projectItems]
-  }, [settings, projects, email, resumeHref, theme, toggleTheme, jumpTo, onClose])
+    return [...actions, ...sections, ...projectItems, ...skillItems, ...blogItems]
+  }, [settings, projects, skills, blogs, email, resumeHref, theme, toggleTheme, jumpTo, onClose, navigate])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -195,7 +226,7 @@ function CommandMenuDialog({ onClose, settings, hero, projects }) {
   )
 }
 
-export default function CommandMenu({ open, onClose, settings, hero, projects }) {
+export default function CommandMenu({ open, onClose, settings, hero, projects, skills, blogs }) {
   return (
     <AnimatePresence>
       {open && (
@@ -204,6 +235,8 @@ export default function CommandMenu({ open, onClose, settings, hero, projects })
           settings={settings}
           hero={hero}
           projects={projects}
+          skills={skills}
+          blogs={blogs}
         />
       )}
     </AnimatePresence>

@@ -62,6 +62,7 @@ export function CrudTableShell({
   onSearchChange,
   searchPlaceholder,
   extraControls,
+  belowHeader,
   headers,
   emptyMessage,
   isEmpty,
@@ -99,6 +100,8 @@ export function CrudTableShell({
           )}
         </div>
       </div>
+
+      {belowHeader}
 
       <div className="admin-card overflow-x-auto">
         <table className="w-full text-sm">

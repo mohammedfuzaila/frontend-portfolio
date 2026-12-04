@@ -100,17 +100,22 @@ export const changePassword = (data) => api.post('/auth/change-password/', data)
 export const fetchDashboardStats = () => api.get('/admin/stats/')
 export const fetchAllMessages = () => api.get('/contact/')
 export const markMessageRead = (id) => api.patch(`/admin/messages/${id}/read/`)
+export const markAllMessagesRead = () => api.post('/admin/messages/mark-all-read/')
+export const bulkDeleteMessages = (ids) => api.post('/admin/messages/bulk-delete/', { ids })
 export const deleteMessage = (id) => api.delete(`/contact/${id}/`)
+export const restorePortfolioBackup = (data) => api.post('/admin/backup/restore/', data)
 
 // Skills CRUD
 export const createSkill = (data) => api.post('/skills/', data)
 export const updateSkill = (id, data) => api.patch(`/skills/${id}/`, data)
 export const deleteSkill = (id) => api.delete(`/skills/${id}/`)
+export const renameSkillCategory = (data) => api.post('/skills/rename-category/', data)
 
 // Projects CRUD
-export const createProject = (data) => api.post('/projects/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
-export const updateProject = (id, data) => api.patch(`/projects/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } })
+export const createProject = (data) => api.post('/projects/', data)
+export const updateProject = (id, data) => api.patch(`/projects/${id}/`, data)
 export const deleteProject = (id) => api.delete(`/projects/${id}/`)
+export const renameProjectCategory = (data) => api.post('/projects/rename-category/', data)
 
 // Experience CRUD
 export const createExperience = (data) => api.post('/experience/', data)
@@ -118,9 +123,10 @@ export const updateExperience = (id, data) => api.patch(`/experience/${id}/`, da
 export const deleteExperience = (id) => api.delete(`/experience/${id}/`)
 
 // Blogs CRUD
-export const createBlog = (data) => api.post('/blogs/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
-export const updateBlog = (id, data) => api.patch(`/blogs/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } })
+export const createBlog = (data) => api.post('/blogs/', data)
+export const updateBlog = (id, data) => api.patch(`/blogs/${id}/`, data)
 export const deleteBlog = (id) => api.delete(`/blogs/${id}/`)
+export const renameBlogCategory = (data) => api.post('/blogs/rename-category/', data)
 
 // Testimonials CRUD
 export const createTestimonial = (data) => api.post('/testimonials/', data)
@@ -128,8 +134,8 @@ export const updateTestimonial = (id, data) => api.patch(`/testimonials/${id}/`,
 export const deleteTestimonial = (id) => api.delete(`/testimonials/${id}/`)
 
 // Certificates CRUD
-export const createCertificate = (data) => api.post('/certificates/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
-export const updateCertificate = (id, data) => api.patch(`/certificates/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } })
+export const createCertificate = (data) => api.post('/certificates/', data)
+export const updateCertificate = (id, data) => api.patch(`/certificates/${id}/`, data)
 export const deleteCertificate = (id) => api.delete(`/certificates/${id}/`)
 
 // Singleton updates

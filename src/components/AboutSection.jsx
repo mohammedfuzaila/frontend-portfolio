@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { fetchAbout, fetchHero } from '../api'
-import { User, Code, Globe, Lightbulb, Cpu, Users, Shield, Award, Languages, MapPin } from 'lucide-react'
+import { User, Award, Languages, MapPin } from 'lucide-react'
 import TiltCard from './ui/TiltCard'
-
-const diffIconMap = {
-  code: Code,
-  cpu: Cpu,
-  users: Users,
-  globe: Globe,
-  lightbulb: Lightbulb,
-  shield: Shield,
-}
+import { EngineeringIcon } from './ui/CatalogIcon'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 const fallback = {
   bio_1: "Python Full Stack Developer and intern team lead based in Bengaluru, India, with hands-on experience building, testing, and deploying production web and hybrid mobile applications.",
@@ -40,7 +34,7 @@ const fallback = {
   show_open_to_work: true,
 }
 
-export default function AboutSection({ backendOnline, loaded, initialAbout, initialHero }) {
+export default function AboutSection({ backendOnline, loaded, settings, initialAbout, initialHero }) {
   const [fetchedAbout, setFetchedAbout] = useState(null)
   const [fetchedHero, setFetchedHero] = useState(null)
 
@@ -62,6 +56,7 @@ export default function AboutSection({ backendOnline, loaded, initialAbout, init
   if (!about) return null
 
   const hero = initialHero || fetchedHero
+  const copy = getSectionCopy(settings, 'about')
   const profileImg = about.profile_image_url || hero?.profile_image_url || ''
   const tags = Array.isArray(about.highlight_tags) && about.highlight_tags.length > 0
     ? about.highlight_tags
@@ -94,10 +89,10 @@ export default function AboutSection({ backendOnline, loaded, initialAbout, init
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="section-eyebrow">01 // About Me</span>
-          <h2 className="section-title">Engineering Craft &amp; <span className="gradient-text">Execution</span></h2>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
+          <h2 className="section-title"><GradientTitleText text={copy.title} /></h2>
           <p className="section-subtitle mx-auto text-center">
-            From backend APIs and React frontends to AI-automated QA and Scrum leadership
+            {copy.subtitle}
           </p>
         </motion.div>
 
@@ -180,22 +175,19 @@ export default function AboutSection({ backendOnline, loaded, initialAbout, init
 
             {/* 3 Engineering Differentiators */}
             <div className="grid sm:grid-cols-3 gap-4">
-              {differentiators.map((item, idx) => {
-                const Icon = diffIconMap[(item.icon || 'code').toLowerCase()] || Code
-                return (
+              {differentiators.map((item, idx) => (
                   <motion.div
                     key={`${item.title}-${idx}`}
                     whileHover={{ y: -3 }}
                     className="glass-card p-5 rounded-2xl cursor-default backdrop-blur-none"
                   >
                     <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/20 flex items-center justify-center mb-3">
-                      <Icon className="w-5 h-5 text-[var(--primary)]" />
+                      <EngineeringIcon name={item.icon || 'code'} className="w-5 h-5 text-[var(--primary)]" />
                     </div>
                     <div className="text-sm font-bold text-[var(--text-primary)] mb-1">{item.title}</div>
                     <div className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.desc}</div>
                   </motion.div>
-                )
-              })}
+              ))}
             </div>
 
             {/* Stats Bento */}

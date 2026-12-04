@@ -3,6 +3,8 @@ import { motion } from 'framer-motion'
 import { Calendar, Clock, Tag, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { fetchBlogs } from '../api'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 const fallback = [
   { id: 1, title: 'Building Scalable React Applications with Django Backend', slug: 'react-django-scalable', excerpt: 'Learn how to architect a full-stack application with React on the frontend and Django REST Framework providing a robust API backend.', tags: ['React', 'Django', 'Full Stack'], category: 'Development', read_time: 8, created_at: '2025-01-15T10:00:00Z', is_published: true },
@@ -16,7 +18,7 @@ const cardColors = [
   'from-emerald-400 to-teal-500',
 ]
 
-export default function BlogSection({ backendOnline, loaded, initialBlogs }) {
+export default function BlogSection({ backendOnline, loaded, settings, initialBlogs }) {
   const [fetchedBlogs, setFetchedBlogs] = useState(null)
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export default function BlogSection({ backendOnline, loaded, initialBlogs }) {
       : (loaded && !backendOnline ? fallback : null))
 
   if (!blogs || blogs.length === 0) return null
+  const copy = getSectionCopy(settings, 'blog')
 
   return (
     <section id="blog" className="section bg-transparent relative overflow-hidden">
@@ -45,12 +48,12 @@ export default function BlogSection({ backendOnline, loaded, initialBlogs }) {
           className="flex items-end justify-between mb-12"
         >
           <div>
-            <span className="section-eyebrow">09 // Blog</span>
+            <span className="section-eyebrow">{copy.eyebrow}</span>
             <h2 className="section-title">
-              Latest <span className="gradient-text">Insights</span>
+              <GradientTitleText text={copy.title} />
             </h2>
             <p className="section-subtitle">
-              Thoughts on development, design, and technology
+              {copy.subtitle}
             </p>
           </div>
           <Link

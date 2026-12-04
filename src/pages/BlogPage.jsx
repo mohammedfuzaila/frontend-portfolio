@@ -17,6 +17,7 @@ const cardColors = ['from-primary-400 to-violet-500', 'from-rose-400 to-pink-500
 export default function BlogPage() {
   const [blogs, setBlogs] = useState([])
   const [search, setSearch] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('all')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -30,10 +31,20 @@ export default function BlogPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  const filtered = blogs.filter(
-    (b) => b.title.toLowerCase().includes(search.toLowerCase()) ||
-           b.excerpt?.toLowerCase().includes(search.toLowerCase())
+  const categories = Array.from(
+    new Set(blogs.map((b) => String(b.category || '').trim()).filter(Boolean))
   )
+
+  const filtered = blogs.filter((b) => {
+    if (selectedCategory !== 'all' && b.category !== selectedCategory) return false
+    if (!search) return true
+    const q = search.toLowerCase()
+    return (
+      b.title.toLowerCase().includes(q) ||
+      b.excerpt?.toLowerCase().includes(q) ||
+      b.category?.toLowerCase().includes(q)
+    )
+  })
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] relative z-10">
@@ -48,15 +59,46 @@ export default function BlogPage() {
           </h1>
           <p className="text-[var(--text-secondary)] text-lg mb-8">Thoughts on code, design, and the future of tech</p>
 
-          <div className="relative max-w-md">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-            <input
-              type="text"
-              placeholder="Search posts..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="input-field pl-11"
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="relative max-w-md w-full">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                placeholder="Search posts..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="input-field pl-11"
+              />
+            </div>
+            {categories.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('all')}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                    selectedCategory === 'all'
+                      ? 'bg-[var(--primary)] text-white shadow-glow'
+                      : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)]'
+                  }`}
+                >
+                  All
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                      selectedCategory === cat
+                        ? 'bg-[var(--primary)] text-white shadow-glow'
+                        : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </motion.div>
 

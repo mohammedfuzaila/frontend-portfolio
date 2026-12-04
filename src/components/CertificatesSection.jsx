@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Award, ExternalLink, X, ZoomIn } from 'lucide-react'
 import { fetchCertificates } from '../api'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 function CertLightbox({ cert, onClose }) {
   useEffect(() => {
@@ -123,7 +125,7 @@ function CertCard({ cert, index, onClick }) {
   )
 }
 
-export default function CertificatesSection({ loaded, initialCertificates }) {
+export default function CertificatesSection({ loaded, settings, initialCertificates }) {
   const [fetchedCerts, setFetchedCerts] = useState(null)
   const [selected, setSelected] = useState(null)
 
@@ -142,6 +144,7 @@ export default function CertificatesSection({ loaded, initialCertificates }) {
     : fetchedCerts
 
   if (!certs || certs.length === 0) return null
+  const copy = getSectionCopy(settings, 'certificates')
 
   return (
     <>
@@ -156,12 +159,12 @@ export default function CertificatesSection({ loaded, initialCertificates }) {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <span className="section-eyebrow">07 // Certificates</span>
+            <span className="section-eyebrow">{copy.eyebrow}</span>
             <h2 className="section-title">
-              My <span className="gradient-text">Certifications</span>
+              <GradientTitleText text={copy.title} />
             </h2>
             <p className="section-subtitle mx-auto text-center">
-              Click any certificate to view it in full — verified credentials and achievements
+              {copy.subtitle}
             </p>
           </motion.div>
 

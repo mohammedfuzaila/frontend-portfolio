@@ -710,6 +710,17 @@ body {
   color: #64748B !important;
 }
 
+.admin-portal-dark input:-webkit-autofill,
+.admin-portal-dark input:-webkit-autofill:hover,
+.admin-portal-dark input:-webkit-autofill:focus,
+.admin-layout input:-webkit-autofill,
+.admin-layout input:-webkit-autofill:hover,
+.admin-layout input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc;
+}
+
 @media print {
   body.printing-resume * {
     visibility: hidden;

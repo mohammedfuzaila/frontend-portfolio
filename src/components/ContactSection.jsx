@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquareText, Copy, Check } from 'lucide-react'
-import { FaGithub as Github, FaLinkedin as Linkedin, FaTwitter as Twitter } from 'react-icons/fa'
 import { sendContact, fetchSocialLinks } from '../api'
+import { resolveSocialPlatformIcon, getSectionCopy } from '../utils/catalogConfig'
+import { GradientTitleText } from './ui/SectionTitle'
 import toast from 'react-hot-toast'
-
-const iconMap = { github: Github, linkedin: Linkedin, twitter: Twitter, mail: Mail, phone: Phone }
 
 export default function ContactSection({ settings, initialSocials }) {
   const [fetchedSocials, setFetchedSocials] = useState([])
@@ -24,6 +23,7 @@ export default function ContactSection({ settings, initialSocials }) {
   const phone = settings?.contact_phone || '+91 8870539407'
   const location = settings?.contact_location || 'Bengaluru, India'
   const availabilityText = settings?.availability_text || 'Open for Software Engineer & Python Full Stack roles'
+  const copy = getSectionCopy(settings, 'contact')
 
   const contactInfo = [
     { icon: Mail, label: 'Email', value: email, href: `mailto:${email}`, copyable: true },
@@ -78,13 +78,13 @@ export default function ContactSection({ settings, initialSocials }) {
           className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-6"
         >
           <div>
-            <span className="section-eyebrow">10 // Let's Connect</span>
+            <span className="section-eyebrow">{copy.eyebrow}</span>
             <h2 className="font-display text-4xl md:text-5xl font-black text-[var(--text-primary)]">
-              Get in <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--accent-teal)]">Touch</span>
+              <GradientTitleText text={copy.title} />
             </h2>
           </div>
           <p className="text-[var(--text-secondary)] max-w-sm text-sm sm:text-base leading-relaxed">
-            Have a project in mind or just want to say hi? Drop a message and let's build something amazing.
+            {copy.subtitle}
           </p>
         </motion.div>
 
@@ -160,7 +160,7 @@ export default function ContactSection({ settings, initialSocials }) {
                     if (href.startsWith('https://phone.local/')) href = `tel:${decodeURIComponent(href.replace('https://phone.local/', ''))}`
                     else if (!href.startsWith('tel:')) href = `tel:${href}`
                   }
-                  const Icon = iconMap[s.platform?.toLowerCase()] || Mail
+                  const Icon = resolveSocialPlatformIcon(s.platform, s.icon, Mail)
                   return (
                     <motion.a
                       key={s.id || s.platform}

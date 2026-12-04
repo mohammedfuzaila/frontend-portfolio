@@ -16,9 +16,9 @@ async function attachPortBridgeIfNeeded(page) {
         headers: req.headers(),
         postData: req.postDataBuffer() ?? undefined,
       })
-      await route.fulfill({ response })
+      await route.fulfill({ response }).catch(() => {})
     } catch {
-      await route.abort('connectionrefused')
+      await route.abort('connectionrefused').catch(() => {})
     }
   })
 }
@@ -205,10 +205,14 @@ test.describe('Portfolio Site E2E', () => {
       await expect(page).toHaveURL(/\/admin\/dashboard/)
       await expect(page.getByText('Dashboard Overview')).toBeVisible()
       await expect(page.getByRole('button', { name: /JSON Backup/i })).toBeVisible()
+      await expect(page.getByRole('button', { name: /JSON Restore/i })).toBeVisible()
 
-      // Switch through sidebar tabs including Hero, About, Projects, Services, Social Links, Blogs, Messages
+      // Switch through sidebar tabs (including URL ?tab= persistence)
       await page.getByRole('button', { name: 'Hero & Intro', exact: true }).click()
+      await expect(page).toHaveURL(/\?tab=hero/)
       await expect(page.getByRole('heading', { name: /Hero & Intro Section/i })).toBeVisible()
+      await expect(page.getByPlaceholder('https://... or /intro.mp4')).toBeVisible()
+
       await page.getByRole('button', { name: 'About Me', exact: true }).click()
       await expect(page.getByRole('heading', { name: /About, Highlights & Achievements/i })).toBeVisible()
       await page.getByRole('button', { name: 'Services', exact: true }).click()
@@ -217,18 +221,45 @@ test.describe('Portfolio Site E2E', () => {
       await expect(page.getByRole('button', { name: /Add Social Link/i })).toBeVisible()
       await page.getByRole('button', { name: 'Projects', exact: true }).click()
       await expect(page.getByPlaceholder('Search projects...')).toBeVisible()
+      await page.getByRole('button', { name: 'Skills', exact: true }).click()
+      await expect(page.getByPlaceholder('Search skills...')).toBeVisible()
+      await page.getByRole('button', { name: /Add Skill/i }).click()
+      const modal = page.locator('[role="dialog"]').last()
+      await modal.locator('input[type="text"]').first().fill('Kubernetes')
+      await modal.getByRole('button', { name: /Add Custom/i }).click()
+      await modal.getByPlaceholder('e.g. Cloud & AWS, Agentic AI').fill('Cloud Native')
+      await modal.getByRole('button', { name: /Save Skill/i }).click()
+      await expect(page.getByText('Kubernetes')).toBeVisible()
+      await page.getByRole('button', { name: /Rename \/ Edit Category/i }).click()
+      await page.locator('form select').first().selectOption('Cloud Native')
+      await page.getByPlaceholder('New category name...').fill('Cloud & Platform')
+      await page.getByRole('button', { name: 'Apply', exact: true }).click()
+      await expect(page.getByRole('button', { name: /Cloud & Platform \(1\)/i })).toBeVisible()
+
       await page.getByRole('button', { name: 'Blog Posts', exact: true }).click()
       await expect(page.getByPlaceholder('Search posts...')).toBeVisible()
       await page.getByRole('button', { name: 'Messages', exact: true }).click()
       await expect(page.getByPlaceholder('Search sender, subject, text...')).toBeVisible()
       await page.getByRole('button', { name: 'Settings', exact: true }).click()
       await expect(page.getByPlaceholder('React · FastAPI · Tailwind CSS')).toBeVisible()
+      await expect(page.getByText(/Maintenance Mode \(Hides Public Site\)/i)).toBeVisible()
+
+      await page.getByRole('button', { name: /Section Copy & Branding/i }).click()
+      await expect(page.getByText(/Brand Name & Category Order/i)).toBeVisible()
+      await page.getByPlaceholder('Engineering Capabilities', { exact: true }).fill('Tech Toolbox')
+      await page.getByRole('button', { name: /Save Section Copy & Branding/i }).click()
+      await expect(page.getByText(/Site copy & branding saved/i)).toBeVisible()
     }
 
     // Mobile responsiveness check on 375x812 (zero horizontal overflow, mobile zoom + Quick Search)
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
     await expect(page.locator('#home')).toBeVisible()
+    if (adminPass) {
+      await expect(page.locator('#skills').getByRole('heading', { name: 'Tech Toolbox' })).toBeVisible()
+      await expect(page.locator('#skills').getByRole('heading', { name: 'Cloud & Platform' })).toBeVisible()
+      await expect(page.locator('#skills').getByText('Kubernetes')).toBeVisible()
+    }
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     expect(mobileOverflow).toBe(false)
     await page.getByRole('button', { name: /Open navigation menu/i }).click()

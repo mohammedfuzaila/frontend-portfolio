@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { GraduationCap, MapPin, Calendar, CheckCircle2 } from 'lucide-react'
 import { fetchExperience } from '../api'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 const fallbackEducation = [
   {
@@ -30,7 +32,7 @@ const fallbackEducation = [
   },
 ]
 
-export default function EducationSection({ backendOnline, loaded, initialEducation }) {
+export default function EducationSection({ backendOnline, loaded, settings, initialEducation }) {
   const [fetchedItems, setFetchedItems] = useState(null)
 
   useEffect(() => {
@@ -50,6 +52,7 @@ export default function EducationSection({ backendOnline, loaded, initialEducati
     : (loaded && !backendOnline ? fallbackEducation : null)
 
   if (!eduItems || eduItems.length === 0) return null
+  const copy = getSectionCopy(settings, 'education')
 
   return (
     <section id="education" className="section bg-transparent relative overflow-hidden">
@@ -60,12 +63,12 @@ export default function EducationSection({ backendOnline, loaded, initialEducati
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="section-eyebrow">05 // Academic Background</span>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
           <h2 className="section-title">
-            Education &amp; <span className="gradient-text">Credentials</span>
+            <GradientTitleText text={copy.title} />
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            Formal computer science degrees, core coursework, and academic honors
+            {copy.subtitle}
           </p>
         </motion.div>
 

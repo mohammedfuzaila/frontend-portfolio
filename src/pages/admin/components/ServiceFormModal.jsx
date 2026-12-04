@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { createService, updateService } from '../../../api'
 import AdminModal from './AdminModal'
+import AdminIconPicker from './AdminIconPicker'
+import { ENGINEERING_ICON_OPTIONS } from '../../../utils/catalogConfig'
 import toast from 'react-hot-toast'
 
 function ServiceForm({ service, onClose, onSuccess }) {
@@ -48,7 +50,7 @@ function ServiceForm({ service, onClose, onSuccess }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-slate-400 mb-1">Service Title *</label>
           <input
@@ -59,17 +61,14 @@ function ServiceForm({ service, onClose, onSuccess }) {
             required
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-400 mb-1">Icon Name *</label>
-          <input
-            type="text"
-            className="input-field text-sm"
-            placeholder="e.g. code, monitor, server, globe, pen-tool, trending-up"
-            value={formData.icon}
-            onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-            required
-          />
-        </div>
+        <AdminIconPicker
+          label="Icon *"
+          value={formData.icon}
+          onChange={(val) => setFormData({ ...formData, icon: val })}
+          options={ENGINEERING_ICON_OPTIONS}
+          placeholder="e.g. code, monitor, server, cloud"
+          required
+        />
       </div>
 
       <div>

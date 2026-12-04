@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { createSocialLink, updateSocialLink } from '../../../api'
 import AdminModal from './AdminModal'
+import AdminIconPicker from './AdminIconPicker'
+import { SOCIAL_ICON_OPTIONS } from '../../../utils/catalogConfig'
 import toast from 'react-hot-toast'
 
 function getInitialSocialUrl(social) {
@@ -75,17 +77,14 @@ function SocialForm({ social, onClose, onSuccess }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-slate-400 mb-1">Icon Name (optional)</label>
-          <input
-            type="text"
-            className="input-field text-sm"
-            placeholder="e.g. github, linkedin, twitter"
-            value={formData.icon}
-            onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-          />
-        </div>
+      <div className="space-y-4">
+        <AdminIconPicker
+          label="Icon (optional)"
+          value={formData.icon}
+          onChange={(val) => setFormData({ ...formData, icon: val })}
+          options={SOCIAL_ICON_OPTIONS}
+          placeholder="e.g. github, linkedin, youtube, globe"
+        />
         <div>
           <label className="block text-sm font-medium text-slate-400 mb-1">Order</label>
           <input

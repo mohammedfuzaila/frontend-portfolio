@@ -18,8 +18,9 @@ export default function AdminLoginPage() {
       await login(form.username, form.password)
       toast.success('Welcome back, Admin!')
       navigate('/admin/dashboard')
-    } catch {
-      toast.error('Invalid credentials. Please try again.')
+    } catch (err) {
+      const detail = err?.response?.data?.detail
+      toast.error(typeof detail === 'string' && detail ? detail : 'Invalid credentials. Please try again.')
     } finally {
       setLoading(false)
     }

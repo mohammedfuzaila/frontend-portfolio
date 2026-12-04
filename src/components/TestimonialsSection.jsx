@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Star, Quote } from 'lucide-react'
 import { fetchTestimonials } from '../api'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 const fallback = [
   { id: 1, name: 'Client Review', role: 'Business Owner', company: '', message: 'Fuzail is an exceptional developer who delivered our project ahead of schedule. His attention to detail and technical expertise exceeded our expectations. Highly recommended!', rating: 5 },
@@ -10,7 +12,7 @@ const fallback = [
   { id: 4, name: 'Happy Customer', role: 'Small Business Owner', company: '', message: 'Working with Fuzail was a pleasure. He understood our requirements perfectly and created a beautiful, functional website that our customers love. Professional and reliable!', rating: 5 },
 ]
 
-export default function TestimonialsSection({ backendOnline, loaded, initialTestimonials }) {
+export default function TestimonialsSection({ backendOnline, loaded, settings, initialTestimonials }) {
   const [fetchedTestimonials, setFetchedTestimonials] = useState(null)
   const [current, setCurrent] = useState(0)
 
@@ -37,6 +39,7 @@ export default function TestimonialsSection({ backendOnline, loaded, initialTest
   }, [testimonials])
 
   if (!testimonials || testimonials.length === 0) return null
+  const copy = getSectionCopy(settings, 'testimonials')
 
   const activeItem = testimonials[current % testimonials.length]
   const prev = () => setCurrent((c) => (c - 1 + testimonials.length) % testimonials.length)
@@ -54,12 +57,12 @@ export default function TestimonialsSection({ backendOnline, loaded, initialTest
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="section-eyebrow">08 // Testimonials</span>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
           <h2 className="section-title">
-            What Clients <span className="gradient-text">Say</span>
+            <GradientTitleText text={copy.title} />
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            Feedback from people I've worked with
+            {copy.subtitle}
           </p>
         </motion.div>
 

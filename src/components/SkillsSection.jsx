@@ -1,20 +1,9 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { fetchSkills } from '../api'
-import { Code2, Server, Layout, Database, Bot, Smartphone, Wrench } from 'lucide-react'
-
-const CATEGORIES = [
-  { key: 'all', label: 'All Capabilities', icon: Code2, accent: 'from-sky-400 to-blue-500' },
-  { key: 'backend', label: 'Backend & APIs', icon: Server, accent: 'from-emerald-400 to-teal-500' },
-  { key: 'frontend', label: 'Frontend', icon: Layout, accent: 'from-blue-400 to-indigo-500' },
-  { key: 'ai_qa', label: 'Testing & AI', icon: Bot, accent: 'from-violet-400 to-purple-500' },
-  { key: 'mobile', label: 'Mobile', icon: Smartphone, accent: 'from-cyan-400 to-sky-500' },
-  { key: 'database', label: 'Databases', icon: Database, accent: 'from-amber-400 to-orange-500' },
-  { key: 'languages', label: 'Languages', icon: Code2, accent: 'from-pink-400 to-rose-500' },
-  { key: 'tools', label: 'Tools & Cloud', icon: Wrench, accent: 'from-slate-400 to-zinc-500' },
-  { key: 'devops', label: 'DevOps', icon: Wrench, accent: 'from-red-400 to-rose-500' },
-  { key: 'uiux', label: 'UI/UX', icon: Layout, accent: 'from-fuchsia-400 to-pink-500' },
-]
+import { Code2 } from 'lucide-react'
+import { SKILL_CATEGORY_PRESETS, getSkillCategoryMeta, buildPublicCategories, getSectionCopy } from '../utils/catalogConfig'
+import { GradientTitleText } from './ui/SectionTitle'
 
 const fallbackSkills = [
   { id: 1, name: 'Python', category: 'languages' },
@@ -88,7 +77,7 @@ function CapabilityGroupCard({ category, items, index }) {
   )
 }
 
-export default function SkillsSection({ backendOnline, loaded, initialSkills, initialAbout }) {
+export default function SkillsSection({ backendOnline, loaded, settings, initialSkills, initialAbout }) {
   const [fetchedSkills, setFetchedSkills] = useState(null)
   const [activeCategory, setActiveCategory] = useState('all')
 
@@ -108,12 +97,16 @@ export default function SkillsSection({ backendOnline, loaded, initialSkills, in
 
   if (!skills || skills.length === 0) return null
 
-  const availableCategories = CATEGORIES.filter(
-    (c) => c.key === 'all' || skills.some((s) => s.category === c.key)
+  const dynamicCategories = buildPublicCategories(
+    SKILL_CATEGORY_PRESETS,
+    skills,
+    getSkillCategoryMeta,
+    settings?.section_content?.skills_category_order
   )
+  const availableCategories = [{ key: 'all', label: 'All Capabilities', icon: Code2 }, ...dynamicCategories]
+  const copy = getSectionCopy(settings, 'skills')
 
-  const groupedCategories = availableCategories
-    .filter((c) => c.key !== 'all')
+  const groupedCategories = dynamicCategories
     .filter((c) => activeCategory === 'all' || c.key === activeCategory)
     .map((c) => ({
       ...c,
@@ -132,12 +125,12 @@ export default function SkillsSection({ backendOnline, loaded, initialSkills, in
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <span className="section-eyebrow">02 // Technical Stack</span>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
           <h2 className="section-title">
-            Engineering <span className="gradient-text">Capabilities</span>
+            <GradientTitleText text={copy.title} />
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            Production technologies across backend APIs, React frontends, AI QA automation, and hybrid mobile
+            {copy.subtitle}
           </p>
         </motion.div>
 

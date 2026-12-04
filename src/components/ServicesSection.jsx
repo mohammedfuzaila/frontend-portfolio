@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Code2, Monitor, Server, Globe, PenTool, TrendingUp, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { fetchServices } from '../api'
 import TiltCard from './ui/TiltCard'
-
-const iconMap = {
-  code: Code2, monitor: Monitor, server: Server,
-  globe: Globe, 'pen-tool': PenTool, 'trending-up': TrendingUp,
-}
+import { EngineeringIcon } from './ui/CatalogIcon'
+import { GradientTitleText } from './ui/SectionTitle'
+import { getSectionCopy } from '../utils/catalogConfig'
 
 const fallbackServices = [
   { id: 1, title: 'Python & Django / FastAPI Backends', description: 'Scalable RESTful APIs with Django REST Framework, FastAPI, Pydantic, SQLAlchemy, and JWT authentication.', icon: 'server', features: ['Django & DRF', 'FastAPI & Pydantic', 'SQLAlchemy / ORM', 'JWT Security'] },
@@ -19,8 +17,6 @@ const fallbackServices = [
 ]
 
 function ServiceCard({ service, index }) {
-  const Icon = iconMap[service.icon] || Code2
-
   return (
     <TiltCard>
       <motion.div
@@ -31,7 +27,7 @@ function ServiceCard({ service, index }) {
         className="glass-card p-6 rounded-2xl cursor-default group shadow-card hover:shadow-card-hover transition-all duration-300 h-full flex flex-col"
       >
         <div className="w-11 h-11 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 flex items-center justify-center mb-5 text-[var(--primary)] group-hover:scale-105 group-hover:border-[var(--primary)]/50 transition-all duration-300">
-          <Icon className="w-5 h-5" />
+          <EngineeringIcon name={service.icon} className="w-5 h-5" />
         </div>
 
         <h3 className="font-display font-bold text-[var(--text-primary)] text-xl mb-3 group-hover:text-[var(--primary)] transition-colors">
@@ -54,7 +50,7 @@ function ServiceCard({ service, index }) {
   )
 }
 
-export default function ServicesSection({ backendOnline, loaded, initialServices }) {
+export default function ServicesSection({ backendOnline, loaded, settings, initialServices }) {
   const [fetchedServices, setFetchedServices] = useState(null)
 
   useEffect(() => {
@@ -72,6 +68,7 @@ export default function ServicesSection({ backendOnline, loaded, initialServices
       : (loaded && !backendOnline ? fallbackServices : null))
 
   if (!services || services.length === 0) return null
+  const copy = getSectionCopy(settings, 'services')
 
   return (
     <section id="services" className="section bg-transparent relative overflow-hidden">
@@ -82,12 +79,12 @@ export default function ServicesSection({ backendOnline, loaded, initialServices
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="section-eyebrow">06 // What I Bring</span>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
           <h2 className="section-title">
-            Engineering <span className="gradient-text">Deliverables</span>
+            <GradientTitleText text={copy.title} />
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            End-to-end engineering capabilities for full-time teams and production SaaS builds
+            {copy.subtitle}
           </p>
         </motion.div>
 

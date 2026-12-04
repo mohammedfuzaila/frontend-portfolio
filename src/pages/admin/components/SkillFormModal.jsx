@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { createSkill, updateSkill } from '../../../api'
 import AdminModal from './AdminModal'
+import AdminCategoryField from './AdminCategoryField'
+import { SKILL_CATEGORY_PRESETS, collectCategoryOptions } from '../../../utils/catalogConfig'
 import toast from 'react-hot-toast'
 
-function SkillForm({ skill, onClose, onSuccess }) {
+function SkillForm({ skill, categoryOptions, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     name: skill?.name || '',
     category: skill?.category || 'frontend',
@@ -49,24 +51,14 @@ function SkillForm({ skill, onClose, onSuccess }) {
             required
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-400 mb-1">Category *</label>
-          <select
-            className="input-field text-sm bg-slate-900 text-white"
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-          >
-            <option value="languages">Languages</option>
-            <option value="backend">Backend</option>
-            <option value="frontend">Frontend</option>
-            <option value="database">Database</option>
-            <option value="ai_qa">Testing &amp; AI</option>
-            <option value="mobile">Mobile</option>
-            <option value="devops">DevOps</option>
-            <option value="tools">Tools</option>
-            <option value="uiux">UI/UX</option>
-          </select>
-        </div>
+        <AdminCategoryField
+          label="Category *"
+          value={formData.category}
+          onChange={(val) => setFormData({ ...formData, category: val })}
+          options={categoryOptions}
+          placeholder="e.g. Cloud & AWS, Agentic AI"
+          maxLength={50}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -158,10 +150,17 @@ function SkillForm({ skill, onClose, onSuccess }) {
   )
 }
 
-export default function SkillFormModal({ isOpen, onClose, skill, onSuccess }) {
+export default function SkillFormModal({ isOpen, onClose, skill, existingItems = [], onSuccess }) {
+  const categoryOptions = collectCategoryOptions(SKILL_CATEGORY_PRESETS, existingItems)
   return (
     <AdminModal isOpen={isOpen} onClose={onClose} title={skill ? 'Edit Skill' : 'Add Skill'}>
-      <SkillForm key={`${skill?.id ?? 'new'}-${isOpen}`} skill={skill} onClose={onClose} onSuccess={onSuccess} />
+      <SkillForm
+        key={`${skill?.id ?? 'new'}-${isOpen}`}
+        skill={skill}
+        categoryOptions={categoryOptions}
+        onClose={onClose}
+        onSuccess={onSuccess}
+      />
     </AdminModal>
   )
 }

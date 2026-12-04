@@ -147,7 +147,13 @@ export default function HomePage() {
           Maintenance Mode ON (Admin Preview)
         </div>
       )}
-      <Navbar settings={settings} hero={portfolio?.hero} projects={portfolio?.projects} />
+      <Navbar
+        settings={settings}
+        hero={portfolio?.hero}
+        projects={portfolio?.projects}
+        skills={portfolio?.skills}
+        blogs={portfolio?.blogs}
+      />
       <main>
         {settings.show_hero && (
           <HeroSection
@@ -161,6 +167,7 @@ export default function HomePage() {
           <AboutSection
             backendOnline={backendOnline}
             loaded={loaded}
+            settings={settings}
             initialAbout={portfolio?.about}
             initialHero={portfolio?.hero}
           />
@@ -170,6 +177,7 @@ export default function HomePage() {
             <SkillsSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialSkills={portfolio?.skills}
               initialAbout={portfolio?.about}
             />
@@ -178,6 +186,7 @@ export default function HomePage() {
             <ProjectsSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialProjects={portfolio?.projects}
             />
           )}
@@ -185,6 +194,7 @@ export default function HomePage() {
             <ExperienceSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialExperience={portfolio?.experience}
             />
           )}
@@ -192,6 +202,7 @@ export default function HomePage() {
             <EducationSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialEducation={portfolio?.experience}
             />
           )}
@@ -199,6 +210,7 @@ export default function HomePage() {
             <ServicesSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialServices={portfolio?.services}
             />
           )}
@@ -206,6 +218,7 @@ export default function HomePage() {
             <CertificatesSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialCertificates={portfolio?.certificates}
             />
           )}
@@ -213,6 +226,7 @@ export default function HomePage() {
             <TestimonialsSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialTestimonials={portfolio?.testimonials}
             />
           )}
@@ -220,6 +234,7 @@ export default function HomePage() {
             <BlogSection
               backendOnline={backendOnline}
               loaded={loaded}
+              settings={settings}
               initialBlogs={portfolio?.blogs}
             />
           )}

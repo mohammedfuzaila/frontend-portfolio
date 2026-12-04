@@ -3,9 +3,11 @@ import ReactMarkdown from 'react-markdown'
 import { createProject, updateProject } from '../../../api'
 import AdminModal from './AdminModal'
 import AdminImageField from './AdminImageField'
+import AdminCategoryField from './AdminCategoryField'
+import { PROJECT_CATEGORY_PRESETS, collectCategoryOptions } from '../../../utils/catalogConfig'
 import toast from 'react-hot-toast'
 
-function ProjectForm({ project, onClose, onSuccess }) {
+function ProjectForm({ project, categoryOptions, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     title: project?.title || '',
     role_label: project?.role_label || '',
@@ -93,22 +95,14 @@ function ProjectForm({ project, onClose, onSuccess }) {
             required
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-400 mb-1">Category *</label>
-          <select
-            className="input-field text-sm bg-slate-900 text-white"
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-          >
-            <option value="saas">SaaS &amp; Production</option>
-            <option value="fullstack">Full Stack</option>
-            <option value="web">Web Development</option>
-            <option value="mobile">Mobile App</option>
-            <option value="backend">Backend</option>
-            <option value="ui">UI/UX</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
+        <AdminCategoryField
+          label="Category *"
+          value={formData.category}
+          onChange={(val) => setFormData({ ...formData, category: val })}
+          options={categoryOptions}
+          placeholder="e.g. AI Agents, Open Source"
+          maxLength={50}
+        />
       </div>
 
       <div>
@@ -279,10 +273,17 @@ function ProjectForm({ project, onClose, onSuccess }) {
   )
 }
 
-export default function ProjectFormModal({ isOpen, onClose, project, onSuccess }) {
+export default function ProjectFormModal({ isOpen, onClose, project, existingItems = [], onSuccess }) {
+  const categoryOptions = collectCategoryOptions(PROJECT_CATEGORY_PRESETS, existingItems)
   return (
     <AdminModal isOpen={isOpen} onClose={onClose} title={project ? 'Edit Project' : 'Add Project'}>
-      <ProjectForm key={`${project?.id ?? 'new'}-${isOpen}`} project={project} onClose={onClose} onSuccess={onSuccess} />
+      <ProjectForm
+        key={`${project?.id ?? 'new'}-${isOpen}`}
+        project={project}
+        categoryOptions={categoryOptions}
+        onClose={onClose}
+        onSuccess={onSuccess}
+      />
     </AdminModal>
   )
 }

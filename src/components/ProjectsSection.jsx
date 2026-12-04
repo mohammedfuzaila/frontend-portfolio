@@ -5,17 +5,8 @@ import { ExternalLink, X, Filter, ArrowUpRight, Smartphone, CheckCircle2, Chevro
 import { FaGithub as Github } from 'react-icons/fa'
 import { fetchProjects, trackEvent } from '../api'
 import TiltCard from './ui/TiltCard'
-
-const CATEGORIES = [
-  { key: 'all', label: 'All Projects' },
-  { key: 'saas', label: 'SaaS & Production' },
-  { key: 'fullstack', label: 'Full Stack' },
-  { key: 'web', label: 'Web Dev' },
-  { key: 'mobile', label: 'Mobile' },
-  { key: 'backend', label: 'Backend' },
-  { key: 'ui', label: 'UI/UX' },
-  { key: 'other', label: 'Other' },
-]
+import { PROJECT_CATEGORY_PRESETS, buildPublicCategories, formatCategoryLabel, getSectionCopy } from '../utils/catalogConfig'
+import { GradientTitleText } from './ui/SectionTitle'
 
 const fallbackProjects = [
   {
@@ -133,7 +124,7 @@ function ProjectCard({ project, index, onClick, isSpotlight = false }) {
                 </span>
                 {project.category && (
                   <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/60 mt-1 block">
-                    {project.category} architecture
+                    {formatCategoryLabel(project.category, PROJECT_CATEGORY_PRESETS)} architecture
                   </span>
                 )}
               </div>
@@ -151,7 +142,7 @@ function ProjectCard({ project, index, onClick, isSpotlight = false }) {
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-white/90 text-[10px] uppercase tracking-wider font-semibold">
-                {project.category}
+                {formatCategoryLabel(project.category, PROJECT_CATEGORY_PRESETS)}
               </span>
             )}
             {project.play_store_url && (
@@ -432,7 +423,7 @@ function ProjectModal({ project, onClose, showDetailLink, onPrev, onNext, curren
   )
 }
 
-export default function ProjectsSection({ backendOnline, loaded, initialProjects }) {
+export default function ProjectsSection({ backendOnline, loaded, settings, initialProjects }) {
   const [fetchedProjects, setFetchedProjects] = useState(null)
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedProject, setSelectedProject] = useState(null)
@@ -453,9 +444,16 @@ export default function ProjectsSection({ backendOnline, loaded, initialProjects
 
   if (!projects || projects.length === 0) return null
 
-  const availableCategories = CATEGORIES.filter(
-    (c) => c.key === 'all' || projects.some((p) => p.category === c.key)
-  )
+  const availableCategories = [
+    { key: 'all', label: 'All Projects' },
+    ...buildPublicCategories(
+      PROJECT_CATEGORY_PRESETS,
+      projects,
+      null,
+      settings?.section_content?.projects_category_order
+    ),
+  ]
+  const copy = getSectionCopy(settings, 'projects')
 
   const filtered = activeCategory === 'all'
     ? projects
@@ -482,12 +480,12 @@ export default function ProjectsSection({ backendOnline, loaded, initialProjects
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <span className="section-eyebrow">03 // Case Studies &amp; Production</span>
+          <span className="section-eyebrow">{copy.eyebrow}</span>
           <h2 className="section-title">
-            Featured <span className="gradient-text">Projects</span>
+            <GradientTitleText text={copy.title} />
           </h2>
           <p className="section-subtitle mx-auto text-center">
-            Live SaaS releases, Google Play apps, and full-stack platforms I built and tested
+            {copy.subtitle}
           </p>
         </motion.div>
 

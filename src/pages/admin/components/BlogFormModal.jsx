@@ -3,6 +3,8 @@ import ReactMarkdown from 'react-markdown'
 import { createBlog, updateBlog } from '../../../api'
 import AdminModal from './AdminModal'
 import AdminImageField from './AdminImageField'
+import AdminCategoryField from './AdminCategoryField'
+import { BLOG_CATEGORY_PRESETS, collectCategoryOptions } from '../../../utils/catalogConfig'
 import toast from 'react-hot-toast'
 
 const slugify = (text) => {
@@ -17,7 +19,7 @@ const slugify = (text) => {
     .replace(/-+$/, '')
 }
 
-function BlogForm({ blog, onClose, onSuccess }) {
+function BlogForm({ blog, categoryOptions, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     title: blog?.title || '',
     slug: blog?.slug || '',
@@ -121,14 +123,13 @@ function BlogForm({ blog, onClose, onSuccess }) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-slate-400 mb-1">Category *</label>
-          <input
-            type="text"
-            className="input-field text-sm"
-            placeholder="e.g. Technology, React, Tutorial"
+          <AdminCategoryField
+            label="Category *"
             value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            required
+            onChange={(val) => setFormData({ ...formData, category: val })}
+            options={categoryOptions}
+            placeholder="e.g. Technology, React, Tutorial"
+            maxLength={100}
           />
         </div>
         <div>
@@ -242,10 +243,17 @@ function BlogForm({ blog, onClose, onSuccess }) {
   )
 }
 
-export default function BlogFormModal({ isOpen, onClose, blog, onSuccess }) {
+export default function BlogFormModal({ isOpen, onClose, blog, existingItems = [], onSuccess }) {
+  const categoryOptions = collectCategoryOptions(BLOG_CATEGORY_PRESETS, existingItems)
   return (
     <AdminModal isOpen={isOpen} onClose={onClose} title={blog ? 'Edit Blog Post' : 'New Blog Post'}>
-      <BlogForm key={`${blog?.id ?? 'new'}-${isOpen}`} blog={blog} onClose={onClose} onSuccess={onSuccess} />
+      <BlogForm
+        key={`${blog?.id ?? 'new'}-${isOpen}`}
+        blog={blog}
+        categoryOptions={categoryOptions}
+        onClose={onClose}
+        onSuccess={onSuccess}
+      />
     </AdminModal>
   )
 }

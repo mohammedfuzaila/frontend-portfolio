@@ -2,7 +2,8 @@ import { Edit3, Globe, Trash2 } from 'lucide-react'
 import { fetchSocialLinks, updateSocialLink, deleteSocialLink } from '../../../api'
 import SocialFormModal from '../components/SocialFormModal'
 import { CrudTableShell, ReorderButtons } from './AdminTableShell'
-import { swapItemOrder, useAdminCollection } from './useAdminCollection'
+import { StatusPill } from './CatalogViews'
+import { swapItemOrder, toggleCollectionFlag, useAdminCollection } from './useAdminCollection'
 
 export default function SocialsView() {
   const {
@@ -64,15 +65,10 @@ export default function SocialsView() {
               <td className="py-3 px-4 font-medium text-white">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span>{s.platform}</span>
-                  <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      s.is_active !== false
-                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-400 border border-slate-700'
-                    }`}
-                  >
-                    {s.is_active !== false ? 'Active' : 'Hidden'}
-                  </span>
+                  <StatusPill
+                    active={s.is_active}
+                    onClick={() => toggleCollectionFlag(setSocials, s, 'is_active', updateSocialLink)}
+                  />
                 </div>
                 <div className="text-slate-400 text-xs font-mono truncate max-w-[200px] md:hidden mt-0.5">
                   {displayUrl}

@@ -32,6 +32,18 @@ export async function swapItemOrder(list, setList, index, direction, updateFn, u
   }
 }
 
+export async function toggleCollectionFlag(setList, item, field, updateFn) {
+  const nextVal = !(item?.[field] !== false)
+  setList((prev) => prev.map((row) => (row.id === item.id ? { ...row, [field]: nextVal } : row)))
+  try {
+    await updateFn(item.id, { [field]: nextVal })
+    toast.success(nextVal ? 'Visible on site' : 'Hidden from site')
+  } catch {
+    setList((prev) => prev.map((row) => (row.id === item.id ? { ...row, [field]: !nextVal } : row)))
+    toast.error('Failed to update status')
+  }
+}
+
 export function useAdminCollection(fetchFn, deleteFn, options = {}) {
   const {
     transformList,
